@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#ea580c" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>UNSEEN HUNGER — QR Menu &amp; Live POS (Cloud Connected)</title>
+  <title>UNSEEN HUNGER — QR Menu &amp; Live POS (with Sales Pie Chart)</title>
   <style>
 :root {
   --primary: #ea580c;
@@ -310,6 +310,24 @@ td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; }
   .kpi-value { font-size: 1rem; }
 }
 
+
+/* Sales Period Filter & Pie Chart */
+.filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.filter-pill {
+  padding: 6px 11px; border-radius: 999px; border: 1.5px solid var(--border);
+  background: #ffffff; color: #475569; font-size: 0.77rem; font-weight: 700; cursor: pointer;
+}
+.filter-pill.active { background: #fff7ed; border-color: var(--primary); color: #c2410c; }
+.chart-layout { display: grid; grid-template-columns: 210px 1fr; gap: 16px; align-items: center; }
+.chart-canvas-wrap { width: 200px; height: 200px; margin: 0 auto; }
+#salesPieCanvas { width: 200px; height: 200px; display: block; }
+.legend-list { display: flex; flex-direction: column; gap: 6px; }
+.legend-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border); font-size: 0.81rem;
+}
+@media (max-width: 640px) { .chart-layout { grid-template-columns: 1fr; } }
+
   </style>
 </head>
 <body>
@@ -512,6 +530,19 @@ td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; }
 
     <!-- ==================== SALES & CRM TAB ==================== -->
     <section id="view-sales" class="view-panel">
+      <div class="card" style="padding:12px 14px;">
+        <div class="card-header" style="margin-bottom:8px;">
+          <h2 class="card-title">Sales Period</h2>
+          <button id="exportSalesCsvBtn" class="btn btn-green btn-sm" type="button">Excel (.csv)</button>
+        </div>
+        <div id="salesRangeBar" class="filter-bar" style="margin-bottom:0;">
+          <button type="button" class="filter-pill active" data-srange="today">Today</button>
+          <button type="button" class="filter-pill" data-srange="15days">15 Days</button>
+          <button type="button" class="filter-pill" data-srange="month">This Month</button>
+          <button type="button" class="filter-pill" data-srange="all">All (6 Months)</button>
+        </div>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Today's Sales</div>
@@ -532,8 +563,23 @@ td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; }
 
       <div class="card">
         <div class="card-header">
+          <h2 class="card-title">Sales Breakdown (Pie Chart)</h2>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="filter-pill active" data-piemode="items">By Item</button>
+            <button type="button" class="filter-pill" data-piemode="category">By Category</button>
+          </div>
+        </div>
+        <div class="chart-layout">
+          <div class="chart-canvas-wrap">
+            <canvas id="salesPieCanvas" width="400" height="400"></canvas>
+          </div>
+          <div id="salesPieLegend" class="legend-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
           <h2 class="card-title">Top Selling Items</h2>
-          <button id="exportSalesCsvBtn" class="btn btn-green btn-sm" type="button">Excel (.csv)</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -1021,6 +1067,8 @@ window.UH_SYNC = (function () {
   let gpsCoords = null;
   let lastPlacedCustOrder = null;
   let knownOrderCount = 0;
+  let salesRange = 'today';
+  let salesPieMode = 'items';
   let syncTimer = null;
 
   function getTodayISO() {
@@ -1516,31 +1564,114 @@ window.UH_SYNC = (function () {
     }).join('');
   }
 
-  function renderSalesAndCrm() {
+  function getFilteredSalesOrders() {
     const today = getTodayISO();
-    const todayOrders = state.orders.filter(function (o) { return o.date === today; });
-    const todayTotal = todayOrders.reduce(function (s, o) { return s + Number(o.total || 0); }, 0);
-    const todayUpi = todayOrders.filter(function (o) { return o.payMode === 'UPI'; }).reduce(function (s, o) { return s + Number(o.total || 0); }, 0);
-    const todayCash = todayOrders.filter(function (o) { return o.payMode !== 'UPI'; }).reduce(function (s, o) { return s + Number(o.total || 0); }, 0);
+    if (salesRange === 'today') return state.orders.filter(function (o) { return o.date === today; });
+    if (salesRange === '15days') {
+      const d = new Date(); d.setDate(d.getDate() - 14);
+      const start = d.toISOString().slice(0, 10);
+      return state.orders.filter(function (o) { return o.date >= start; });
+    }
+    if (salesRange === 'month') {
+      const pref = today.slice(0, 7);
+      return state.orders.filter(function (o) { return (o.date || '').slice(0, 7) === pref; });
+    }
+    return state.orders.slice();
+  }
 
-    document.getElementById('kpiTodaySales').textContent = formatINR(todayTotal);
-    document.getElementById('kpiTodayOrders').textContent = todayOrders.length + ' orders';
-    document.getElementById('kpiTodayUpi').textContent = formatINR(todayUpi);
-    document.getElementById('kpiTodayCash').textContent = 'Cash/COD: ' + formatINR(todayCash);
+  function drawSalesPieChart(entries, grandTotal) {
+    const cv = document.getElementById('salesPieCanvas');
+    const legend = document.getElementById('salesPieLegend');
+    if (!cv || !legend) return;
+    const ctx = cv.getContext('2d');
+    const w = cv.width, h = cv.height, cx = w / 2, cy = h / 2, r = 176, ir = 98;
+    const palette = ['#ea580c', '#16a34a', '#2563eb', '#9333ea', '#d97706', '#dc2626', '#0d9488', '#475569'];
+
+    ctx.clearRect(0, 0, w, h);
+    if (!entries.length || grandTotal <= 0) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#e2e8f0'; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, ir, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.fillStyle = '#64748b'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('₹0', cx, cy);
+      legend.innerHTML = '<div style="text-align:center; color:var(--muted); font-size:0.83rem; padding:10px;">No sales recorded for this period.</div>';
+      return;
+    }
+
+    const topSlice = entries.slice(0, 7);
+    if (entries.length > 7) {
+      const restVal = entries.slice(7).reduce(function (s, x) { return s + x.rev; }, 0);
+      const restQty = entries.slice(7).reduce(function (s, x) { return s + x.qty; }, 0);
+      topSlice.push({ name: 'Other Items', rev: restVal, qty: restQty });
+    }
+
+    let start = -Math.PI / 2;
+    topSlice.forEach(function (en, idx) {
+      const slice = (en.rev / grandTotal) * Math.PI * 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, start + slice); ctx.closePath();
+      ctx.fillStyle = palette[idx % palette.length];
+      ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+      start += slice;
+    });
+
+    ctx.beginPath(); ctx.arc(cx, cy, ir, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.fillStyle = '#64748b'; ctx.font = '600 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('TOTAL', cx, cy - 16);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(formatINR(grandTotal), cx, cy + 16);
+
+    legend.innerHTML = topSlice.map(function (en, idx) {
+      const pct = ((en.rev / grandTotal) * 100).toFixed(1);
+      const col = palette[idx % palette.length];
+      const crown = idx === 0 ? ' <span style="font-size:0.66rem; background:#fff7ed; color:#ea580c; padding:1px 6px; border-radius:999px; font-weight:800;">#1 Top</span>' : '';
+      return '<div class="legend-item">' +
+        '<div style="display:flex; align-items:center; gap:7px; min-width:0;"><span style="width:11px; height:11px; border-radius:3px; background:' + col + '; flex-shrink:0;"></span><span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(en.name) + crown + '</span></div>' +
+        '<div style="white-space:nowrap; font-weight:700;">' + formatINR(en.rev) + ' <span style="font-size:0.72rem; color:var(--muted);">(' + en.qty + 'x • ' + pct + '%)</span></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderSalesAndCrm() {
+    const filteredOrders = getFilteredSalesOrders();
+    const totalRev = filteredOrders.reduce(function (s, o) { return s + Number(o.total || 0); }, 0);
+    const totalUpi = filteredOrders.filter(function (o) { return o.payMode === 'UPI'; }).reduce(function (s, o) { return s + Number(o.total || 0); }, 0);
+    const totalCash = filteredOrders.filter(function (o) { return o.payMode !== 'UPI'; }).reduce(function (s, o) { return s + Number(o.total || 0); }, 0);
+
+    document.getElementById('kpiTodaySales').textContent = formatINR(totalRev);
+    document.getElementById('kpiTodayOrders').textContent = filteredOrders.length + ' orders';
+    document.getElementById('kpiTodayUpi').textContent = formatINR(totalUpi);
+    document.getElementById('kpiTodayCash').textContent = 'Cash/COD: ' + formatINR(totalCash);
     document.getElementById('kpiCustCount').textContent = state.customers.length;
 
     const itemStats = {};
-    state.orders.forEach(function (o) {
-      o.items.forEach(function (it) {
+    const catStats = {};
+    let itemsRevSum = 0;
+    filteredOrders.forEach(function (o) {
+      (o.items || []).forEach(function (it) {
+        const r = Number(it.price || 0) * Number(it.qty || 1);
+        itemsRevSum += r;
         if (!itemStats[it.name]) itemStats[it.name] = { name: it.name, qty: 0, rev: 0 };
-        itemStats[it.name].qty += it.qty;
-        itemStats[it.name].rev += it.price * it.qty;
+        itemStats[it.name].qty += Number(it.qty || 1);
+        itemStats[it.name].rev += r;
+
+        const c = it.cat || 'Custom';
+        if (!catStats[c]) catStats[c] = { name: c, qty: 0, rev: 0 };
+        catStats[c].qty += Number(it.qty || 1);
+        catStats[c].rev += r;
       });
     });
-    const top = Object.values(itemStats).sort(function (a, b) { return b.qty - a.qty; });
-    document.getElementById('topItemsBody').innerHTML = top.length
-      ? top.slice(0, 15).map(function (it, i) { return '<tr><td>' + (i + 1) + '</td><td><strong>' + escapeHtml(it.name) + '</strong></td><td class="num">' + it.qty + '</td><td class="num">' + formatINR(it.rev) + '</td></tr>'; }).join('')
-      : '<tr><td colspan="4" style="text-align:center; padding:16px; color:var(--muted);">No sales yet.</td></tr>';
+
+    const topItems = Object.values(itemStats).sort(function (a, b) { return b.rev - a.rev; });
+    const topCats = Object.values(catStats).sort(function (a, b) { return b.rev - a.rev; });
+
+    drawSalesPieChart(salesPieMode === 'category' ? topCats : topItems, itemsRevSum);
+
+    document.getElementById('topItemsBody').innerHTML = topItems.length
+      ? topItems.slice(0, 20).map(function (it, i) {
+          const badge = i === 0 ? ' <span style="font-size:0.67rem; background:#fff7ed; color:#ea580c; padding:1px 6px; border-radius:999px; font-weight:800;">#1</span>' : '';
+          return '<tr><td>' + (i + 1) + '</td><td><strong>' + escapeHtml(it.name) + '</strong>' + badge + '</td><td class="num"><strong>' + it.qty + '</strong></td><td class="num">' + formatINR(it.rev) + '</td></tr>';
+        }).join('')
+      : '<tr><td colspan="4" style="text-align:center; padding:16px; color:var(--muted);">No sales yet for this period.</td></tr>';
 
     document.getElementById('crmListBox').innerHTML = state.customers.length
       ? state.customers.map(function (c) {
@@ -1861,6 +1992,22 @@ window.UH_SYNC = (function () {
       const txt = document.getElementById('qrLinkDisplay').textContent;
       if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { showToast('Customer QR Link copied!'); });
       else showToast('Copy the link shown above');
+    });
+
+    // Sales Range & Pie Mode filters
+    document.querySelectorAll('#salesRangeBar [data-srange]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        salesRange = b.getAttribute('data-srange');
+        document.querySelectorAll('#salesRangeBar [data-srange]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        renderSalesAndCrm();
+      });
+    });
+    document.querySelectorAll('[data-piemode]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        salesPieMode = b.getAttribute('data-piemode');
+        document.querySelectorAll('[data-piemode]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        renderSalesAndCrm();
+      });
     });
 
     // Exports
