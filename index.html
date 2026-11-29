@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ea580c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>UNSEEN HUNGER — QR Menu &amp; Live POS (Cloud Connected)</title>
+  <style>
+:root {
+  --primary: #ea580c;
+  --primary-dark: #c2410c;
+  --primary-soft: #fff7ed;
+  --dark: #0f172a;
+  --dark-2: #1e293b;
+  --green: #16a34a;
+  --whatsapp: #1da851;
+  --blue: #2563eb;
+  --danger: #dc2626;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --radius: 13px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.42;
+  padding-bottom: 145px;
+}
+
+/* Header */
+.topbar {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: #ffffff;
+  padding: 11px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.28);
+}
+
+.topbar-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand-title { font-size: 1.05rem; font-weight: 800; color: #fb923c; letter-spacing: 0.3px; display: flex; align-items: center; gap: 7px; }
+.brand-sub { font-size: 0.72rem; color: rgba(255, 255, 255, 0.82); margin-top: 2px; }
+
+.shop-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+.shop-pill.open { background: #16a34a; color: #ffffff; }
+.shop-pill.closed { background: #dc2626; color: #ffffff; }
+
+.mode-switch {
+  display: inline-flex; background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 10px; padding: 3px; gap: 3px;
+}
+
+.mode-btn {
+  border: none; background: transparent; color: rgba(255, 255, 255, 0.85);
+  font-size: 0.75rem; font-weight: 700; padding: 6px 10px; border-radius: 7px; cursor: pointer; font-family: inherit;
+}
+.mode-btn.active { background: #ea580c; color: #ffffff; }
+
+.sync-badge {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 700;
+  padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #ffffff;
+}
+.sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #facc15; }
+.sync-dot.live { background: #4ade80; }
+
+.container { max-width: 1060px; margin: 0 auto; padding: 12px 12px 20px; }
+
+/* Banners */
+.qr-hero {
+  background: linear-gradient(135deg, #ea580c 0%, #9a3412 100%);
+  color: #ffffff; border-radius: 15px; padding: 15px; margin-bottom: 11px;
+  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.24);
+}
+.qr-hero h1 { margin: 0 0 4px; font-size: 1.16rem; font-weight: 800; }
+.qr-hero p { margin: 0; font-size: 0.81rem; opacity: 0.93; }
+
+.closed-banner {
+  background: #fef2f2; border: 2px solid #dc2626; color: #991b1b;
+  border-radius: 13px; padding: 13px 15px; margin-bottom: 12px; text-align: center;
+}
+.closed-banner h2 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 800; }
+.closed-banner p { margin: 0; font-size: 0.83rem; }
+
+.offer-banner {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 1.5px dashed #d97706; color: #92400e; border-radius: 12px;
+  padding: 10px 13px; margin-bottom: 11px; font-size: 0.84rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.promo-code-chip {
+  background: #b45309; color: #ffffff; padding: 3px 9px; border-radius: 7px;
+  font-family: monospace; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.5px;
+}
+
+/* Search & Category Filters */
+.search-wrap { position: relative; margin-bottom: 10px; }
+.search-input {
+  width: 100%; padding: 11px 36px 11px 38px; border: 2px solid #cbd5e1;
+  border-radius: 12px; font-size: 0.93rem; background: #ffffff; outline: none; font-family: inherit;
+}
+.search-input:focus { border-color: var(--primary); }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.clear-btn {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  border: none; background: #e2e8f0; color: #334155; width: 24px; height: 24px;
+  border-radius: 50%; font-weight: 700; cursor: pointer; display: none;
+}
+
+.cat-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
+.cat-tab {
+  flex-shrink: 0; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155;
+  border-radius: 999px; padding: 6px 13px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.cat-tab.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+
+.diet-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.diet-btn {
+  border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155;
+  border-radius: 8px; padding: 5px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+}
+.diet-btn.active { background: #1e293b; border-color: #1e293b; color: #ffffff; }
+
+/* Menu Grid */
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.menu-card {
+  background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.menu-card.unavailable {
+  opacity: 0.58; background: #f8fafc; border-style: dashed;
+}
+.unavail-tag {
+  display: inline-block; background: #fee2e2; color: #b91c1c; font-size: 0.68rem; font-weight: 800;
+  padding: 2px 7px; border-radius: 999px; text-transform: uppercase; margin-top: 4px;
+}
+.menu-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.menu-name { font-size: 0.92rem; font-weight: 700; }
+.menu-cat { font-size: 0.71rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+.veg-dot {
+  width: 14px; height: 14px; border: 1.5px solid #16a34a; border-radius: 3px;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+}
+.veg-dot::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
+.veg-dot.nonveg { border-color: #dc2626; }
+.veg-dot.nonveg::after { background: #dc2626; }
+
+.variant-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.price-btn {
+  flex: 1; min-width: 72px; border: 1.5px solid #fed7aa; background: #fff7ed; color: #c2410c;
+  border-radius: 9px; padding: 7px 8px; font-size: 0.79rem; font-weight: 800; cursor: pointer;
+}
+.price-btn:active { background: #ea580c; color: #ffffff; }
+.price-btn:disabled { background: #e2e8f0; border-color: #cbd5e1; color: #64748b; cursor: not-allowed; }
+
+/* Cards, KPIs, Tables */
+.card { background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.card-title { font-size: 0.98rem; font-weight: 800; margin: 0; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.kpi-card { background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius); padding: 11px; box-shadow: var(--shadow); }
+.kpi-label { font-size: 0.68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+.kpi-value { font-size: 1.18rem; font-weight: 800; margin-top: 3px; }
+.kpi-sub { font-size: 0.71rem; color: var(--muted); margin-top: 2px; }
+
+/* Live Order Card */
+.order-card { border: 2px solid #cbd5e1; border-radius: 13px; padding: 13px; margin-bottom: 10px; background: #ffffff; }
+.order-card.pending { border-color: #ea580c; background: #fff7ed; }
+.order-card.preparing { border-color: #2563eb; background: #eff6ff; }
+.order-card.completed { border-color: #16a34a; background: #f0fdf4; opacity: 0.92; }
+
+.status-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; }
+.status-pill.pending { background: #ea580c; color: #ffffff; }
+.status-pill.preparing { background: #2563eb; color: #ffffff; }
+.status-pill.completed { background: #16a34a; color: #ffffff; }
+
+.addr-box { background: #ffffff; border: 1px dashed #94a3b8; border-radius: 9px; padding: 9px 11px; margin: 8px 0; font-size: 0.82rem; color: #1e293b; }
+
+/* Stock Switch Row */
+.stock-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 7px; background: #f8fafc;
+}
+.stock-row.oos { background: #fef2f2; border-color: #fecaca; }
+
+/* Coupon Box in Checkout */
+.coupon-box {
+  background: #f0fdf4; border: 1.5px dashed #16a34a; border-radius: 10px; padding: 10px; margin-bottom: 10px;
+}
+.coupon-input-row { display: flex; gap: 6px; }
+.coupon-input-row input { flex: 1; text-transform: uppercase; font-weight: 700; }
+
+/* Buttons & Inputs */
+.btn-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none;
+}
+.btn-primary { background: var(--primary); color: #ffffff; flex: 1; }
+.btn-whatsapp { background: var(--whatsapp); color: #ffffff; }
+.btn-maps { background: var(--blue); color: #ffffff; }
+.btn-green { background: var(--green); color: #ffffff; }
+.btn-danger { background: var(--danger); color: #ffffff; }
+.btn-outline { background: #ffffff; color: #334155; border: 1.5px solid #cbd5e1; }
+.btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+
+input[type="text"], input[type="number"], input[type="tel"], input[type="url"], input[type="date"], textarea, select {
+  width: 100%; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 0.9rem; font-family: inherit; outline: none; background: #ffffff;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+label { font-size: 0.76rem; font-weight: 700; color: #334155; display: block; margin-bottom: 3px; }
+
+.toggle-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+.toggle-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.opt-btn {
+  border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155;
+  border-radius: 9px; padding: 8px 6px; font-size: 0.77rem; font-weight: 700; cursor: pointer; text-align: center;
+}
+.opt-btn.active { background: #1e293b; border-color: #1e293b; color: #ffffff; }
+
+/* Floating Cart Bar */
+.cart-bar {
+  position: fixed; bottom: 64px; left: 10px; right: 10px; max-width: 1036px; margin: 0 auto;
+  background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%); color: #ffffff;
+  border-radius: 14px; padding: 11px 15px; display: none; align-items: center; justify-content: space-between;
+  z-index: 44; box-shadow: 0 8px 24px rgba(234, 88, 12, 0.38); cursor: pointer;
+}
+.cart-bar.show { display: flex; }
+.cart-bar-cta { background: #ffffff; color: #c2410c; padding: 6px 12px; border-radius: 9px; font-size: 0.82rem; font-weight: 800; }
+
+body.customer-only { padding-bottom: 86px; }
+body.customer-only .cart-bar { bottom: 14px; }
+body.customer-only .bottom-nav { display: none !important; }
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-around; padding: 6px 3px 8px; z-index: 45;
+}
+.nav-btn {
+  position: relative; flex: 1; background: none; border: none; color: var(--muted); font-size: 0.68rem; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; border-radius: 10px; cursor: pointer; font-family: inherit;
+}
+.nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+.nav-btn svg { width: 19px; height: 19px; }
+.nav-badge {
+  position: absolute; top: 1px; right: 14%; background: #dc2626; color: #ffffff;
+  font-size: 0.65rem; font-weight: 800; min-width: 17px; height: 17px; line-height: 17px;
+  border-radius: 999px; text-align: center; padding: 0 4px; display: none;
+}
+
+.view-panel { display: none; }
+.view-panel.active { display: block; }
+.hidden { display: none !important; }
+
+/* Modals */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62); display: none;
+  align-items: center; justify-content: center; padding: 12px; z-index: 80;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: #ffffff; border-radius: 16px; width: 100%; max-width: 500px; max-height: 92vh;
+  overflow-y: auto; padding: 16px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+}
+
+.cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+.qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 800; cursor: pointer; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 420px; }
+th { background: #1e293b; color: #ffffff; text-align: left; padding: 8px 9px; font-size: 0.74rem; }
+th.num, td.num { text-align: right; }
+td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; }
+
+.toast {
+  position: fixed; bottom: 132px; left: 50%; transform: translateX(-50%) translateY(15px);
+  background: #0f172a; color: #ffffff; padding: 9px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 95; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 640px) {
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .kpi-value { font-size: 1rem; }
+}
+
+  </style>
+</head>
+<body>
+<!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="brand-title">UNSEEN HUNGER <span id="headerShopPill" class="shop-pill open">OPEN</span></div>
+        <div class="brand-sub">48' Block South Sinthe | Ph: 8777424180</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+        <span id="syncBadge" class="sync-badge"><span id="syncDot" class="sync-dot"></span><span id="syncLabel">Local Demo</span></span>
+        <div id="modeSwitchWrap" class="mode-switch">
+          <button type="button" class="mode-btn active" data-mode="staff">Staff POS</button>
+          <button type="button" class="mode-btn" data-mode="customer">Customer QR Menu</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== CUSTOMER QR ORDERING VIEW ==================== -->
+    <section id="view-customer" class="view-panel">
+      <div id="custClosedBanner" class="closed-banner hidden">
+        <h2>🔴 Store is Currently Closed</h2>
+        <p id="custClosedMsg">We are currently closed. We will be back soon!</p>
+      </div>
+
+      <div id="custOfferBanner" class="offer-banner hidden">
+        <span id="custOfferText"></span>
+        <span id="custOfferCodeChip" class="promo-code-chip hidden"></span>
+      </div>
+
+      <div class="qr-hero">
+        <h1>Order Directly from UNSEEN HUNGER</h1>
+        <p>Browse our live menu, apply promo codes, and choose Dine-In, Pickup, or Home Delivery with GPS pin!</p>
+      </div>
+
+      <div id="customerOrderConfirmedCard" class="card hidden" style="border:2px solid #16a34a; background:#f0fdf4;">
+        <div class="card-header" style="margin-bottom:6px;">
+          <h2 class="card-title" style="color:#15803d;">Order Placed Successfully!</h2>
+          <span id="custTokenBadge" class="status-pill completed">#UH-001</span>
+        </div>
+        <div id="custOrderSummaryText" style="font-size:0.84rem; color:#1e293b; margin-bottom:10px;"></div>
+        <div class="btn-row" style="margin-top:0;">
+          <button id="custSendWhatsAppBtn" type="button" class="btn btn-whatsapp" style="flex:1;">Send Order on WhatsApp to Shop</button>
+          <button id="custNewOrderBtn" type="button" class="btn btn-outline btn-sm">New Order</button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="custSearchInput" class="search-input" placeholder="Search pizza, wrap, salad, matcha, cold brew..." autocomplete="off" />
+        <button id="custClearSearch" class="clear-btn" type="button">×</button>
+      </div>
+      <div id="custCatStrip" class="cat-strip"></div>
+      <div class="diet-row">
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="diet-btn active" data-cdiet="ALL">All</button>
+          <button type="button" class="diet-btn" data-cdiet="VEG">Veg</button>
+          <button type="button" class="diet-btn" data-cdiet="NONVEG">Non-Veg</button>
+        </div>
+        <span id="custCountLabel" style="font-size:0.75rem; color:var(--muted); font-weight:600;"></span>
+      </div>
+      <div id="custMenuGrid" class="menu-grid"></div>
+    </section>
+
+    <!-- ==================== STAFF LIVE ORDERS TAB ==================== -->
+    <section id="view-live" class="view-panel active">
+      <div class="card" style="padding:12px 14px;">
+        <div class="card-header" style="margin-bottom:4px;">
+          <h2 class="card-title">Live Incoming QR &amp; Delivery Orders</h2>
+          <div style="display:flex; gap:6px;">
+            <button id="testBellBtn" class="btn btn-outline btn-sm" type="button">🔔 Test Bell</button>
+            <button id="refreshCloudBtn" class="btn btn-primary btn-sm" style="flex:0;" type="button">Sync Now</button>
+          </div>
+        </div>
+        <div style="font-size:0.78rem; color:var(--muted);">
+          Active: <strong id="activeStaffDisplay">Admin (Admin)</strong> — Same QR updates live whenever you toggle Shop Open/Closed, Stock, or Offers!
+        </div>
+      </div>
+      <div id="liveOrdersContainer"></div>
+    </section>
+
+    <!-- ==================== STAFF POS COUNTER TAB ==================== -->
+    <section id="view-pos" class="view-panel">
+      <div class="search-wrap">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="posSearchInput" class="search-input" placeholder="Quick POS search..." autocomplete="off" />
+        <button id="posClearSearch" class="clear-btn" type="button">×</button>
+      </div>
+      <div id="posCatStrip" class="cat-strip"></div>
+      <div class="diet-row">
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="diet-btn active" data-pdiet="ALL">All</button>
+          <button type="button" class="diet-btn" data-pdiet="VEG">Veg</button>
+          <button type="button" class="diet-btn" data-pdiet="NONVEG">Non-Veg</button>
+        </div>
+        <button id="openCustomBtn" class="btn btn-outline btn-sm" type="button">+ Custom ₹ Item</button>
+      </div>
+      <div id="posMenuGrid" class="menu-grid"></div>
+    </section>
+
+    <!-- ==================== ADMIN STORE CONTROLS (OPEN/CLOSED, OFFERS, STOCK) ==================== -->
+    <section id="view-admin" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. Shop Open / Closed Status (Live on QR)</h2>
+        </div>
+        <div class="toggle-2">
+          <button id="setShopOpenBtn" type="button" class="opt-btn active">🟢 Shop is OPEN</button>
+          <button id="setShopClosedBtn" type="button" class="opt-btn">🔴 Shop is CLOSED</button>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label for="closedMsgInput">Closed Notice Message (Shown to customers when closed)</label>
+          <input type="text" id="closedMsgInput" />
+        </div>
+        <div style="margin-bottom:8px;">
+          <label for="offerBannerInput">Top Offer Announcement Banner (Leave blank to hide)</label>
+          <input type="text" id="offerBannerInput" />
+        </div>
+        <button id="saveBannerSettingsBtn" type="button" class="btn btn-primary btn-sm">Save &amp; Update QR Live</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">2. Promo / Offer Coupon Codes</h2>
+        </div>
+        <div id="adminCouponsList" style="margin-bottom:10px;"></div>
+        <form id="addCouponForm" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label for="newCoupCode">Offer Code*</label>
+            <input type="text" id="newCoupCode" placeholder="e.g. DIWALI20" required />
+          </div>
+          <div>
+            <label for="newCoupType">Discount Type</label>
+            <select id="newCoupType">
+              <option value="percent">% Percentage Off</option>
+              <option value="flat">Flat ₹ Off</option>
+            </select>
+          </div>
+          <div>
+            <label for="newCoupVal">Value (% or ₹)*</label>
+            <input type="number" id="newCoupVal" min="1" placeholder="e.g. 15" required />
+          </div>
+          <div>
+            <label for="newCoupMin">Min Order (₹)</label>
+            <input type="number" id="newCoupMin" min="0" placeholder="e.g. 150" />
+          </div>
+          <div style="grid-column:1/-1;">
+            <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">+ Create Live Offer Code</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">3. Add New Item to Live QR Menu</h2>
+        </div>
+        <form id="addNewMenuItemForm" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div style="grid-column:1/-1;">
+            <label for="newItemName">Dish / Drink Name*</label>
+            <input type="text" id="newItemName" placeholder="e.g. Cheese Garlic Bread" required />
+          </div>
+          <div>
+            <label for="newItemCat">Category</label>
+            <select id="newItemCat"></select>
+          </div>
+          <div>
+            <label for="newItemDiet">Veg / Non-Veg</label>
+            <select id="newItemDiet">
+              <option value="VEG">Veg</option>
+              <option value="NONVEG">Non-Veg</option>
+            </select>
+          </div>
+          <div>
+            <label for="newItemP1">Price (₹)*</label>
+            <input type="number" id="newItemP1" min="1" placeholder="e.g. 99" required />
+          </div>
+          <div>
+            <label for="newItemP2">Large / Full Price (Optional)</label>
+            <input type="number" id="newItemP2" min="1" placeholder="Optional" />
+          </div>
+          <div style="grid-column:1/-1;">
+            <button type="submit" class="btn btn-green btn-sm" style="width:100%;">+ Add to Menu</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">4. Mark Items Out of Stock / Unavailable</h2>
+          <span id="stockSummaryLabel" style="font-size:0.75rem; color:var(--muted); font-weight:600;"></span>
+        </div>
+        <input type="text" id="adminMenuSearchInput" placeholder="Search item to mark Out of Stock or delete..." style="margin-bottom:10px;" />
+        <div id="adminStockList" style="max-height:360px; overflow-y:auto;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SALES & CRM TAB ==================== -->
+    <section id="view-sales" class="view-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Today's Sales</div>
+          <div id="kpiTodaySales" class="kpi-value" style="color:#ea580c;">₹0</div>
+          <div id="kpiTodayOrders" class="kpi-sub">0 orders</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">UPI / Online</div>
+          <div id="kpiTodayUpi" class="kpi-value" style="color:#2563eb;">₹0</div>
+          <div id="kpiTodayCash" class="kpi-sub">Cash: ₹0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Saved Customers</div>
+          <div id="kpiCustCount" class="kpi-value" style="color:#16a34a;">0</div>
+          <div class="kpi-sub">Private CRM</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Top Selling Items</h2>
+          <button id="exportSalesCsvBtn" class="btn btn-green btn-sm" type="button">Excel (.csv)</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Item Name</th><th class="num">Qty Sold</th><th class="num">Revenue</th></tr></thead>
+            <tbody id="topItemsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Private Customer List</h2>
+          <button id="exportVcfBtn" class="btn btn-whatsapp btn-sm" type="button">Export Contacts (.vcf)</button>
+        </div>
+        <div id="crmListBox"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SYNC & QR SETUP TAB ==================== -->
+    <section id="view-setup" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Multi-Phone Cloud Sync (Free Firebase)</h2>
+        </div>
+        <form id="cloudConfigForm">
+          <div style="margin-bottom:9px;">
+            <label for="firebaseUrlInput">Firebase Realtime Database URL</label>
+            <input type="url" id="firebaseUrlInput" placeholder="https://unseen-hunger-default-rtdb.firebaseio.com" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:9px;">
+            <div>
+              <label for="shopWaInput">Shop WhatsApp No. (with 91)</label>
+              <input type="tel" id="shopWaInput" value="918777424180" />
+            </div>
+            <div>
+              <label for="staffNameInput">Staff / Admin Name</label>
+              <input type="text" id="staffNameInput" placeholder="e.g. Admin" />
+            </div>
+          </div>
+          <div style="margin-bottom:9px;">
+            <label for="staffRoleSelect">Role on This Phone</label>
+            <select id="staffRoleSelect">
+              <option value="Admin">Admin (Full Control)</option>
+              <option value="Staff">Staff (Orders &amp; Billing)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Save &amp; Sync Cloud</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Permanent Customer QR Link</h2>
+        </div>
+        <p style="font-size:0.81rem; color:#475569; margin:0 0 8px;">
+          Print ONE QR code for this <code>#order</code> URL. All future changes (Shop Open/Closed, Out of Stock, New Dishes, Offers) update automatically on the same QR!
+        </p>
+        <div id="qrLinkDisplay" style="background:#f8fafc; border:1px solid var(--border); padding:9px; border-radius:8px; font-family:monospace; font-size:0.79rem; word-break:break-all; margin-bottom:8px;"></div>
+        <button id="copyQrLinkBtn" class="btn btn-outline btn-sm" type="button">Copy Customer QR Link</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Cart Bar -->
+  <div id="floatingCartBar" class="cart-bar">
+    <div id="cartBarText" style="font-weight:700; font-size:0.86rem;">0 items | ₹0</div>
+    <div id="cartBarCta" class="cart-bar-cta">Place Order ▶</div>
+  </div>
+
+  <!-- Bottom Nav (5 Clean Tabs) -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="live">
+      <span id="liveOrderBadge" class="nav-badge">0</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Orders</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="pos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+      <span>POS</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="admin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      <span>Store/Offers</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="sales">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+      <span>Sales</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="setup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      <span>Sync/QR</span>
+    </button>
+  </nav>
+
+  <!-- Checkout Modal (with Promo Coupon Code Box + GPS Delivery) -->
+  <div id="checkoutModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-header" style="margin-bottom:8px;">
+        <h3 id="checkoutTitle" class="card-title">Complete Your Order</h3>
+        <button id="clearCartBtn" class="btn btn-outline btn-sm" type="button">Clear</button>
+      </div>
+      <div id="checkoutItemsList" style="max-height:170px; overflow-y:auto; margin-bottom:10px;"></div>
+
+      <label>Order Type</label>
+      <div id="orderTypeGroup" class="toggle-3">
+        <button type="button" class="opt-btn active" data-otype="Dine-In">Dine-In (₹0)</button>
+        <button type="button" class="opt-btn" data-otype="Self Pickup">Pickup (+₹5)</button>
+        <button type="button" class="opt-btn" data-otype="Home Delivery">Delivery (+₹5)</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+        <div>
+          <label for="chkName">Customer Name*</label>
+          <input type="text" id="chkName" placeholder="e.g. Rahul" />
+        </div>
+        <div>
+          <label for="chkPhone">WhatsApp / Mobile No.*</label>
+          <input type="tel" id="chkPhone" inputmode="numeric" placeholder="10-digit mobile" />
+        </div>
+      </div>
+
+      <div id="deliveryBlock" class="hidden" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px; margin-bottom:10px;">
+        <label for="chkAddress">Full Local Delivery Address*</label>
+        <textarea id="chkAddress" rows="2" placeholder="House/Flat No., Street, Nearby Landmark..."></textarea>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:7px; flex-wrap:wrap;">
+          <button id="getGpsBtn" type="button" class="btn btn-maps btn-sm">📍 Share Current GPS Location</button>
+          <span id="gpsStatusText" style="font-size:0.74rem; color:#1e40af; font-weight:600;">Optional GPS pin</span>
+        </div>
+      </div>
+
+      <!-- Promo / Offer Code Box -->
+      <div class="coupon-box">
+        <label for="couponCodeInput" style="color:#15803d;">Have an Offer / Promo Code?</label>
+        <div class="coupon-input-row">
+          <input type="text" id="couponCodeInput" placeholder="Enter code e.g. UNSEEN10" />
+          <button id="applyCouponBtn" type="button" class="btn btn-green btn-sm">Apply</button>
+        </div>
+        <div id="couponStatusText" style="font-size:0.74rem; margin-top:5px; font-weight:600;"></div>
+      </div>
+
+      <label>Payment Mode</label>
+      <div id="payModeGroup" class="toggle-3">
+        <button type="button" class="opt-btn active" data-pmode="UPI">UPI</button>
+        <button type="button" class="opt-btn" data-pmode="Cash">Cash</button>
+        <button type="button" class="opt-btn" data-pmode="Cash on Delivery">COD</button>
+      </div>
+
+      <div style="background:#fff7ed; border:1.5px solid #fdba74; border-radius:10px; padding:10px;">
+        <div id="checkoutSubLine" style="font-size:0.75rem; color:#9a3412; margin-bottom:4px; font-weight:600;"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-weight:800; color:#9a3412;">TOTAL PAYABLE</span>
+          <span id="checkoutTotalVal" style="font-size:1.22rem; font-weight:900; color:#c2410c;">₹0</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="confirmOrderBtn" type="button" class="btn btn-primary">Place Live Order</button>
+        <button id="closeCheckoutBtn" type="button" class="btn btn-outline">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Amount Modal -->
+  <div id="customModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:360px;">
+      <h3 class="card-title" style="margin-bottom:10px;">Add Custom Amount Item</h3>
+      <form id="customForm">
+        <div style="margin-bottom:8px;">
+          <label for="cName">Item Name*</label>
+          <input type="text" id="cName" placeholder="e.g. Custom Order" required />
+        </div>
+        <div style="margin-bottom:8px;">
+          <label for="cAmt">Amount (₹)*</label>
+          <input type="number" id="cAmt" min="1" placeholder="e.g. 150" required />
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Add</button>
+          <button id="closeCustomBtn" type="button" class="btn btn-outline">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script>
+// ============================================================
+// MODULE 2: UNSEEN HUNGER DEFAULT MENU CATALOG
+// Easily edit prices, add new dishes, or change categories here
+// ============================================================
+window.UH_CATEGORIES = [
+  'All', 'Wrap & Salad', 'Sandwich', 'Pizza', 'Pasta & Maggi',
+  'Matcha', 'Cold Brew', 'Shakes & Boba', 'Coolers & Mocktails', 'Add-Ons'
+];
+
+window.UH_DEFAULT_MENU = [
+  // WRAP & SALAD & CORN CUP
+  { id: 'm1', name: 'Chicken Salad', cat: 'Wrap & Salad', diet: 'NONVEG', variants: [{ l: 'Reg', p: 120 }] },
+  { id: 'm2', name: 'Veg Salad', cat: 'Wrap & Salad', diet: 'VEG', variants: [{ l: 'Reg', p: 80 }] },
+  { id: 'm3', name: 'Corn Salad', cat: 'Wrap & Salad', diet: 'VEG', variants: [{ l: 'Reg', p: 80 }] },
+  { id: 'm4', name: 'Paneer Salad', cat: 'Wrap & Salad', diet: 'VEG', variants: [{ l: 'Reg', p: 120 }] },
+  { id: 'm5', name: 'Yogurt Chicken Salad', cat: 'Wrap & Salad', diet: 'NONVEG', variants: [{ l: 'Reg', p: 150 }] },
+  { id: 'm6', name: 'Egg Salad', cat: 'Wrap & Salad', diet: 'NONVEG', variants: [{ l: 'Reg', p: 90 }] },
+  { id: 'm7', name: 'Spicy Paneer Wrap', cat: 'Wrap & Salad', diet: 'VEG', variants: [{ l: 'Reg', p: 90 }] },
+  { id: 'm8', name: 'Makhani Paneer Wrap', cat: 'Wrap & Salad', diet: 'VEG', variants: [{ l: 'Reg', p: 90 }] },
+  { id: 'm9', name: 'BBQ Paneer Wrap', cat: 'Wrap & Salad', diet: 'VEG', variants: [{ l: 'Reg', p: 90 }] },
+  { id: 'm10', name: 'Chicken Cheese Wrap', cat: 'Wrap & Salad', diet: 'NONVEG', variants: [{ l: 'Reg', p: 90 }] },
+  { id: 'm11', name: 'Tandoori Chicken Wrap', cat: 'Wrap & Salad', diet: 'NONVEG', variants: [{ l: 'Reg', p: 90 }] },
+  { id: 'm12', name: 'Spicy Chicken Wrap', cat: 'Wrap & Salad', diet: 'NONVEG', variants: [{ l: 'Reg', p: 90 }] },
+  { id: 'm13', name: 'BBQ Chicken Wrap', cat: 'Wrap & Salad', diet: 'NONVEG', variants: [{ l: 'Reg', p: 90 }] },
+  { id: 'm14', name: 'Butter & Salt Corn Cup', cat: 'Wrap & Salad', diet: 'VEG', variants: [{ l: 'Cup', p: 25 }] },
+  { id: 'm15', name: 'Masala Corn Cup', cat: 'Wrap & Salad', diet: 'VEG', variants: [{ l: 'Cup', p: 30 }] },
+  { id: 'm16', name: 'Peri Peri Corn Cup', cat: 'Wrap & Salad', diet: 'VEG', variants: [{ l: 'Cup', p: 30 }] },
+
+  // SANDWICH
+  { id: 's1', name: 'Spicy Paneer Corn Sandwich', cat: 'Sandwich', diet: 'VEG', variants: [{ l: 'Reg', p: 109 }] },
+  { id: 's2', name: 'Veg Potato Sandwich', cat: 'Sandwich', diet: 'VEG', variants: [{ l: 'Reg', p: 59 }] },
+  { id: 's3', name: 'Cheese Veg Sandwich', cat: 'Sandwich', diet: 'VEG', variants: [{ l: 'Reg', p: 79 }] },
+  { id: 's4', name: 'Cheesy Paneer Sandwich', cat: 'Sandwich', diet: 'VEG', variants: [{ l: 'Reg', p: 99 }] },
+  { id: 's5', name: 'Caramelised Onion Corn Sandwich', cat: 'Sandwich', diet: 'VEG', variants: [{ l: 'Reg', p: 89 }] },
+  { id: 's6', name: 'Cheesy Corn Sandwich', cat: 'Sandwich', diet: 'VEG', variants: [{ l: 'Reg', p: 99 }] },
+  { id: 's7', name: 'Mushroom Sandwich', cat: 'Sandwich', diet: 'VEG', variants: [{ l: 'Reg', p: 89 }] },
+  { id: 's8', name: 'Cheese Chilli Sandwich', cat: 'Sandwich', diet: 'VEG', variants: [{ l: 'Reg', p: 69 }] },
+  { id: 's9', name: 'Cheese Pull Sandwich', cat: 'Sandwich', diet: 'VEG', variants: [{ l: 'Reg', p: 109 }] },
+  { id: 's10', name: 'Paneer Makhni Club Sandwich', cat: 'Sandwich', diet: 'VEG', variants: [{ l: 'Reg', p: 129 }] },
+  { id: 's11', name: 'Mushroom Club Sandwich', cat: 'Sandwich', diet: 'NONVEG', variants: [{ l: 'Reg', p: 139 }] },
+  { id: 's12', name: 'Boiled Chicken Creamy Sandwich', cat: 'Sandwich', diet: 'NONVEG', variants: [{ l: 'Reg', p: 119 }] },
+  { id: 's13', name: 'Indian Curd Chicken Sandwich', cat: 'Sandwich', diet: 'NONVEG', variants: [{ l: 'Reg', p: 129 }] },
+  { id: 's14', name: 'BBQ Chicken Sandwich', cat: 'Sandwich', diet: 'NONVEG', variants: [{ l: 'Reg', p: 109 }] },
+  { id: 's15', name: 'Tandoori Chicken Sandwich', cat: 'Sandwich', diet: 'NONVEG', variants: [{ l: 'Reg', p: 119 }] },
+  { id: 's16', name: 'Sweet Chili Chicken Sandwich', cat: 'Sandwich', diet: 'NONVEG', variants: [{ l: 'Reg', p: 129 }] },
+  { id: 's17', name: 'Mustard Chicken Sandwich', cat: 'Sandwich', diet: 'NONVEG', variants: [{ l: 'Reg', p: 109 }] },
+  { id: 's18', name: 'Chicken Corn Sandwich', cat: 'Sandwich', diet: 'NONVEG', variants: [{ l: 'Reg', p: 119 }] },
+  { id: 's19', name: 'Egg Chicken Club Sandwich', cat: 'Sandwich', diet: 'NONVEG', variants: [{ l: 'Reg', p: 139 }] },
+  { id: 's20', name: 'Makhni Mushroom Chicken Club', cat: 'Sandwich', diet: 'NONVEG', variants: [{ l: 'Reg', p: 149 }] },
+  { id: 's21', name: 'Duo Club Sandwich', cat: 'Sandwich', diet: 'NONVEG', variants: [{ l: 'Reg', p: 139 }] },
+  { id: 's22', name: 'Cheese Chicken Club', cat: 'Sandwich', diet: 'NONVEG', variants: [{ l: 'Reg', p: 129 }] },
+
+  // PIZZA
+  { id: 'p1', name: 'Capci Corn Pizza', cat: 'Pizza', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 149 }, { l: 'L', p: 199 }] },
+  { id: 'p2', name: 'Cheesy Corn Pizza', cat: 'Pizza', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 149 }, { l: 'L', p: 199 }] },
+  { id: 'p3', name: 'Margarita Pizza', cat: 'Pizza', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 149 }, { l: 'L', p: 199 }] },
+  { id: 'p4', name: 'Farmhouse Pizza', cat: 'Pizza', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 149 }, { l: 'L', p: 199 }] },
+  { id: 'p5', name: 'Peri Peri Mushroom Pizza', cat: 'Pizza', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 149 }, { l: 'L', p: 199 }] },
+  { id: 'p6', name: 'Mushroom & Corn Pizza', cat: 'Pizza', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 149 }, { l: 'L', p: 199 }] },
+  { id: 'p7', name: 'Schezwan Paneer Pizza', cat: 'Pizza', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 149 }, { l: 'L', p: 199 }] },
+  { id: 'p8', name: 'Paneer Makhani Pizza', cat: 'Pizza', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 149 }, { l: 'L', p: 199 }] },
+  { id: 'p9', name: 'Pepper Butterchicken Pizza', cat: 'Pizza', diet: 'NONVEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 159 }, { l: 'L', p: 209 }] },
+  { id: 'p10', name: 'Classic Chicken Pizza', cat: 'Pizza', diet: 'NONVEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 159 }, { l: 'L', p: 209 }] },
+  { id: 'p11', name: 'BBQ Chicken Pizza', cat: 'Pizza', diet: 'NONVEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 159 }, { l: 'L', p: 209 }] },
+  { id: 'p12', name: 'Chicken Delight Pizza', cat: 'Pizza', diet: 'NONVEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 159 }, { l: 'L', p: 209 }] },
+  { id: 'p13', name: 'Peri Peri Chicken Pizza', cat: 'Pizza', diet: 'NONVEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 159 }, { l: 'L', p: 209 }] },
+  { id: 'p14', name: 'Makhani Chicken Pizza', cat: 'Pizza', diet: 'NONVEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 159 }, { l: 'L', p: 209 }] },
+  { id: 'p15', name: 'Chicken & Corn Pizza', cat: 'Pizza', diet: 'NONVEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 159 }, { l: 'L', p: 209 }] },
+  { id: 'p16', name: 'Chicken Tandoori Pizza', cat: 'Pizza', diet: 'NONVEG', variants: [{ l: 'S', p: 99 }, { l: 'M', p: 159 }, { l: 'L', p: 209 }] },
+
+  // PASTA & MAGGI
+  { id: 'pm1', name: 'Red Sauce Pasta (Veg)', cat: 'Pasta & Maggi', diet: 'VEG', variants: [{ l: 'Half', p: 75 }, { l: 'Full', p: 115 }] },
+  { id: 'pm2', name: 'Mix Sauce Pasta (Veg)', cat: 'Pasta & Maggi', diet: 'VEG', variants: [{ l: 'Half', p: 85 }, { l: 'Full', p: 125 }] },
+  { id: 'pm3', name: 'White Sauce Pasta (Veg)', cat: 'Pasta & Maggi', diet: 'VEG', variants: [{ l: 'Half', p: 95 }, { l: 'Full', p: 135 }] },
+  { id: 'pm4', name: 'Mix Sauce Pasta (Non-Veg)', cat: 'Pasta & Maggi', diet: 'NONVEG', variants: [{ l: 'Half', p: 105 }, { l: 'Full', p: 155 }] },
+  { id: 'pm5', name: 'White Sauce Pasta (Non-Veg)', cat: 'Pasta & Maggi', diet: 'NONVEG', variants: [{ l: 'Half', p: 110 }, { l: 'Full', p: 165 }] },
+  { id: 'pm6', name: 'Red Sauce Pasta (Non-Veg)', cat: 'Pasta & Maggi', diet: 'NONVEG', variants: [{ l: 'Half', p: 110 }, { l: 'Full', p: 165 }] },
+  { id: 'pm7', name: 'Veg Maggi', cat: 'Pasta & Maggi', diet: 'VEG', variants: [{ l: 'Reg', p: 55 }] },
+  { id: 'pm8', name: 'Special Maggi (Veg)', cat: 'Pasta & Maggi', diet: 'VEG', variants: [{ l: 'Reg', p: 75 }] },
+  { id: 'pm9', name: 'Fried Sweet Chilli Maggi', cat: 'Pasta & Maggi', diet: 'VEG', variants: [{ l: 'Reg', p: 75 }] },
+  { id: 'pm10', name: 'Spicy Veg Maggi', cat: 'Pasta & Maggi', diet: 'VEG', variants: [{ l: 'Reg', p: 75 }] },
+  { id: 'pm11', name: 'Special Cheese Corn Maggi', cat: 'Pasta & Maggi', diet: 'VEG', variants: [{ l: 'Reg', p: 105 }] },
+  { id: 'pm12', name: 'Boiled Egg Maggi', cat: 'Pasta & Maggi', diet: 'NONVEG', variants: [{ l: 'Reg', p: 85 }] },
+  { id: 'pm13', name: 'Saucy Chicken Maggi', cat: 'Pasta & Maggi', diet: 'NONVEG', variants: [{ l: 'Reg', p: 95 }] },
+  { id: 'pm14', name: 'Fried Chicken Maggi', cat: 'Pasta & Maggi', diet: 'NONVEG', variants: [{ l: 'Reg', p: 105 }] },
+
+  // MATCHA & DESSERT
+  { id: 'mt1', name: 'Matcha Latte', cat: 'Matcha', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 109 }] },
+  { id: 'mt2', name: 'Mango Matcha', cat: 'Matcha', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 109 }] },
+  { id: 'mt3', name: 'Strawberry Matcha', cat: 'Matcha', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 109 }] },
+  { id: 'mt4', name: 'Blueberry Matcha', cat: 'Matcha', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 109 }] },
+  { id: 'mt5', name: 'White Choco Matcha', cat: 'Matcha', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 109 }] },
+  { id: 'mt6', name: 'Choco Mocha Matcha', cat: 'Matcha', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 109 }] },
+  { id: 'mt7', name: 'Kunafa Brownie', cat: 'Matcha', diet: 'VEG', variants: [{ l: 'Pc', p: 79 }] },
+
+  // COLD BREW
+  { id: 'cb1', name: 'Dark Chocolate Mocha', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 75 }, { l: 'L', p: 85 }] },
+  { id: 'cb2', name: 'Hazelnut Cold Brew', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 75 }, { l: 'L', p: 85 }] },
+  { id: 'cb3', name: 'Caramel Cold Brew', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 75 }, { l: 'L', p: 85 }] },
+  { id: 'cb4', name: 'Spanish Latte', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 75 }, { l: 'L', p: 85 }] },
+  { id: 'cb5', name: 'Espresso Milk Cream', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 75 }, { l: 'L', p: 85 }] },
+  { id: 'cb6', name: 'Vanilla Cold Brew', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 75 }, { l: 'L', p: 85 }] },
+  { id: 'cb7', name: 'Iced Americano', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 65 }, { l: 'L', p: 75 }] },
+  { id: 'cb8', name: 'White Chocolate (Prem. Brew)', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'cb9', name: 'Nutella Chocolate (Prem. Brew)', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'cb10', name: 'Biscoff (Prem. Brew)', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'cb11', name: 'Pistachio (Prem. Brew)', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'cb12', name: 'Tiramisu Latte (Prem. Brew)', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 80 }, { l: 'L', p: 95 }] },
+  { id: 'cb13', name: 'Coconut Caramel Latte', cat: 'Cold Brew', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+
+  // SHAKES & BOBA TEA
+  { id: 'sh1', name: 'Mango Shake', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 99 }] },
+  { id: 'sh2', name: 'Kitkat Shake', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 99 }] },
+  { id: 'sh3', name: 'Oreo Cookie Brownie Shake', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 99 }] },
+  { id: 'sh4', name: 'Blueberry Shake', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 99 }] },
+  { id: 'sh5', name: 'Pineapple Shake', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 99 }] },
+  { id: 'sh6', name: 'Strawberry Shake', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 99 }] },
+  { id: 'sh7', name: 'Banana Shake', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 89 }, { l: 'L', p: 99 }] },
+  { id: 'bb1', name: 'Mango Boba Tea', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'L', p: 109 }] },
+  { id: 'bb2', name: 'Orange Boba Tea', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'L', p: 109 }] },
+  { id: 'bb3', name: 'Litchi Boba Tea', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'L', p: 109 }] },
+  { id: 'bb4', name: 'Pineapple Boba Tea', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'L', p: 109 }] },
+  { id: 'bb5', name: 'Green-Apple Boba Tea', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'L', p: 109 }] },
+  { id: 'bb6', name: 'Blueberry Boba Tea', cat: 'Shakes & Boba', diet: 'VEG', variants: [{ l: 'S', p: 99 }, { l: 'L', p: 109 }] },
+
+  // COOLERS & MOCKTAILS
+  { id: 'cl1', name: 'Black Currant Soda', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 79 }, { l: 'L', p: 89 }] },
+  { id: 'cl2', name: 'Fresh Lime Soda', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 79 }, { l: 'L', p: 89 }] },
+  { id: 'cl3', name: 'Green Apple Soda', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 79 }, { l: 'L', p: 89 }] },
+  { id: 'cl4', name: 'Kaacha Aam Soda', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 79 }, { l: 'L', p: 89 }] },
+  { id: 'cl5', name: 'Mango Soda', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 79 }, { l: 'L', p: 89 }] },
+  { id: 'cl6', name: 'Orange Soda', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 79 }, { l: 'L', p: 89 }] },
+  { id: 'cl7', name: 'Pineapple Soda', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 79 }, { l: 'L', p: 89 }] },
+  { id: 'cl8', name: 'Litchi Soda', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 79 }, { l: 'L', p: 89 }] },
+  { id: 'mk1', name: 'Black Currant Mocktail', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'mk2', name: 'Green Apple Mocktail', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'mk3', name: 'Kaacha Aam Mocktail', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'mk4', name: 'Mango Mocktail', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'mk5', name: 'Orange Mocktail', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'mk6', name: 'Blue Lagoon Mocktail', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'mk7', name: 'Pineapple Mocktail', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'mk8', name: 'Litchi Mocktail', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'mk9', name: 'Virgin Mojito', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+  { id: 'mk10', name: 'Watermelon Mocktail', cat: 'Coolers & Mocktails', diet: 'VEG', variants: [{ l: 'S', p: 85 }, { l: 'L', p: 95 }] },
+
+  // ADD-ONS
+  { id: 'ad1', name: 'Add-On: Extra Cheese', cat: 'Add-Ons', diet: 'VEG', variants: [{ l: 'Std', p: 20 }, { l: 'Pizza', p: 40 }] },
+  { id: 'ad2', name: 'Add-On: Ice Cream / Topping', cat: 'Add-Ons', diet: 'VEG', variants: [{ l: 'Add', p: 30 }] },
+  { id: 'ad3', name: 'Add-On: Paneer / Chicken / Egg', cat: 'Add-Ons', diet: 'NONVEG', variants: [{ l: 'Add', p: 30 }] },
+  { id: 'ad4', name: 'Add-On: Fried Maggi Upgrade', cat: 'Add-Ons', diet: 'VEG', variants: [{ l: 'Add', p: 20 }] }
+];
+
+  </script>
+  <script>
+// ============================================================
+// MODULE 3: STORAGE, FIREBASE LIVE SYNC & AUDIO NOTIFICATIONS
+// Syncs Orders + Store Open/Closed + Out-of-Stock + Coupons + Menu
+// ============================================================
+window.UH_SYNC = (function () {
+  const STORAGE_KEY = 'unseen_hunger_pro_v2';
+
+  function getCleanBase(url) {
+    const u = (url || '').trim().replace(/\/+$/, '');
+    return u && u.indexOf('https://') === 0 ? u : '';
+  }
+
+  function saveLocal(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  async function pushOrder(firebaseUrl, order) {
+    const base = getCleanBase(firebaseUrl);
+    if (!base) return false;
+    try {
+      const res = await fetch(base + '/orders/' + encodeURIComponent(order.id) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(order)
+      });
+      return res.ok;
+    } catch (e) { return false; }
+  }
+
+  // Push live store settings (shopOpen, closedMsg, offerBanner, coupons, unavailableIds, customMenu)
+  async function pushStoreSettings(firebaseUrl, storeData) {
+    const base = getCleanBase(firebaseUrl);
+    if (!base) return false;
+    try {
+      const res = await fetch(base + '/storeSettings.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(storeData)
+      });
+      return res.ok;
+    } catch (e) { return false; }
+  }
+
+  async function pullAll(firebaseUrl) {
+    const base = getCleanBase(firebaseUrl);
+    if (!base) return null;
+    try {
+      const [ordRes, setRes] = await Promise.all([
+        fetch(base + '/orders.json'),
+        fetch(base + '/storeSettings.json')
+      ]);
+      if (!ordRes.ok) throw new Error('Orders fetch failed');
+      const ordersObj = await ordRes.json();
+      const settingsObj = setRes.ok ? await setRes.json() : null;
+      return {
+        orders: ordersObj && typeof ordersObj === 'object' ? Object.values(ordersObj) : [],
+        storeSettings: settingsObj && typeof settingsObj === 'object' ? settingsObj : null
+      };
+    } catch (e) {
+      return { error: true };
+    }
+  }
+
+  function playBell() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      [880, 1174].forEach(function (freq, idx) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+        gain.gain.setValueAtTime(0.24, now + idx * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.45);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + idx * 0.16);
+        osc.stop(now + idx * 0.16 + 0.46);
+      });
+    } catch (e) {}
+  }
+
+  return {
+    getCleanBase: getCleanBase,
+    saveLocal: saveLocal,
+    loadLocal: loadLocal,
+    pushOrder: pushOrder,
+    pushStoreSettings: pushStoreSettings,
+    pullAll: pullAll,
+    playBell: playBell
+  };
+})();
+
+  </script>
+  <script>
+// ============================================================
+// MODULE 4: CORE APPLICATION LOGIC
+// Handles Customer QR Menu, Shop Open/Closed, Out-of-Stock,
+// Promo Coupon Engine, Live Orders, Google Maps, Sales & CRM
+// ============================================================
+(function () {
+  const CATS = window.UH_CATEGORIES || ['All'];
+  const DEFAULT_MENU = window.UH_DEFAULT_MENU || [];
+  const SYNC = window.UH_SYNC;
+
+  let state = {
+    config: {
+      firebaseUrl: 'https://unseen-hunger-default-rtdb.asia-southeast1.firebasedatabase.app',
+      shopWa: '918777424180',
+      staffName: 'Admin',
+      staffRole: 'Admin'
+    },
+    store: {
+      shopOpen: true,
+      closedMessage: 'We are currently closed. We will be back soon!',
+      offerBannerText: 'Special Offer: Use code UNSEEN10 for 10% OFF on orders above ₹150!',
+      unavailableIds: [], // e.g. ['m5', 'p9']
+      coupons: [
+        { code: 'UNSEEN10', type: 'percent', value: 10, minOrder: 150, active: true },
+        { code: 'FLAT20', type: 'flat', value: 20, minOrder: 200, active: true }
+      ],
+      menu: DEFAULT_MENU.slice()
+    },
+    orders: [],
+    customers: []
+  };
+
+  let appMode = window.location.hash === '#order' ? 'customer' : 'staff';
+  let staffTab = 'live';
+  let custCat = 'All', custDiet = 'ALL', custSearch = '';
+  let posCat = 'All', posDiet = 'ALL', posSearch = '';
+  let adminMenuSearch = '';
+  let cart = [];
+  let orderType = 'Dine-In';
+  let payMode = 'UPI';
+  let appliedCoupon = null;
+  let gpsCoords = null;
+  let lastPlacedCustOrder = null;
+  let knownOrderCount = 0;
+  let syncTimer = null;
+
+  function getTodayISO() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function formatINR(n) { return '₹' + (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+  function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove('show'); }, 2500);
+  }
+
+  function isUnavailable(itemId) {
+    return Array.isArray(state.store.unavailableIds) && state.store.unavailableIds.indexOf(itemId) !== -1;
+  }
+
+  function saveAll(pushSettings) {
+    SYNC.saveLocal(state);
+    if (pushSettings) {
+      SYNC.pushStoreSettings(state.config.firebaseUrl, state.store);
+    }
+  }
+
+  function loadAll() {
+    const saved = SYNC.loadLocal();
+    if (saved && typeof saved === 'object') {
+      state.config = Object.assign(state.config, saved.config || {});
+      if (!state.config.firebaseUrl) state.config.firebaseUrl = 'https://unseen-hunger-default-rtdb.asia-southeast1.firebasedatabase.app';
+      if (saved.store && typeof saved.store === 'object') {
+        state.store = Object.assign(state.store, saved.store);
+        if (!Array.isArray(state.store.menu) || !state.store.menu.length) state.store.menu = DEFAULT_MENU.slice();
+        if (!Array.isArray(state.store.unavailableIds)) state.store.unavailableIds = [];
+        if (!Array.isArray(state.store.coupons)) state.store.coupons = [];
+      }
+      state.orders = Array.isArray(saved.orders) ? saved.orders : [];
+      state.customers = Array.isArray(saved.customers) ? saved.customers : [];
+    }
+    knownOrderCount = state.orders.length;
+  }
+
+  async function syncCloud(silent) {
+    const dot = document.getElementById('syncDot');
+    const lbl = document.getElementById('syncLabel');
+    if (!SYNC.getCleanBase(state.config.firebaseUrl)) {
+      dot.classList.remove('live');
+      lbl.textContent = 'Local Demo';
+      return;
+    }
+    const res = await SYNC.pullAll(state.config.firebaseUrl);
+    if (!res || res.error) {
+      dot.classList.remove('live');
+      lbl.textContent = 'Offline Cache';
+      if (!silent) showToast('Could not reach Firebase URL');
+      return;
+    }
+    dot.classList.add('live');
+    lbl.textContent = 'Cloud Live';
+
+    if (res.storeSettings) {
+      state.store = Object.assign(state.store, res.storeSettings);
+      if (!Array.isArray(state.store.menu) || !state.store.menu.length) state.store.menu = DEFAULT_MENU.slice();
+      if (!Array.isArray(state.store.unavailableIds)) state.store.unavailableIds = [];
+      if (!Array.isArray(state.store.coupons)) state.store.coupons = [];
+    }
+
+    const map = {};
+    state.orders.forEach(function (o) { map[o.id] = o; });
+    (res.orders || []).forEach(function (o) { if (o && o.id) map[o.id] = o; });
+    const merged = Object.values(map).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+
+    if (merged.length > knownOrderCount && appMode === 'staff') {
+      SYNC.playBell();
+      showToast('🔔 New Live Order Received!');
+    }
+    knownOrderCount = merged.length;
+    state.orders = merged;
+    SYNC.saveLocal(state);
+    refreshUI();
+    if (!silent) showToast('Synced with Cloud!');
+  }
+
+  function buildMapsLink(order) {
+    if (order.gps && order.gps.lat && order.gps.lng) return 'https://maps.google.com/?q=' + order.gps.lat + ',' + order.gps.lng;
+    if (order.address) return 'https://maps.google.com/?q=' + encodeURIComponent(order.address);
+    return '';
+  }
+
+  function buildWhatsAppOrderMsg(order) {
+    const lines = [];
+    lines.push('*UNSEEN HUNGER — NEW ORDER*');
+    lines.push('Order No: *' + order.token + '*');
+    lines.push('Type: *' + order.orderType + '* | Pay: ' + order.payMode);
+    lines.push('Customer: ' + order.customer + (order.phone ? ' (' + order.phone + ')' : ''));
+    lines.push('------------------');
+    order.items.forEach(function (it, i) {
+      const v = it.variant && it.variant !== 'Reg' ? ' (' + it.variant + ')' : '';
+      lines.push((i + 1) + '. ' + it.name + v + ' x' + it.qty + ' = ' + formatINR(it.price * it.qty));
+    });
+    if (order.parcel > 0) lines.push('Parcel Charges: ' + formatINR(order.parcel));
+    if (order.discount > 0) lines.push('Offer Discount' + (order.couponCode ? ' (' + order.couponCode + ')' : '') + ': -' + formatINR(order.discount));
+    lines.push('------------------');
+    lines.push('*GRAND TOTAL: ' + formatINR(order.total) + '*');
+    if (order.orderType === 'Home Delivery') {
+      lines.push('');
+      lines.push('*Delivery Address:* ' + (order.address || 'GPS Pin Shared'));
+      const mapUrl = buildMapsLink(order);
+      if (mapUrl) lines.push('*Google Maps Location:* ' + mapUrl);
+    }
+    return lines.join('\n');
+  }
+
+  // Promo Coupon Calculation
+  function computeCouponDiscount(subtotal, couponObj) {
+    if (!couponObj || !couponObj.active) return { valid: false, discount: 0, msg: 'Offer is inactive' };
+    if (subtotal < Number(couponObj.minOrder || 0)) {
+      return { valid: false, discount: 0, msg: 'Min order ' + formatINR(couponObj.minOrder) + ' required' };
+    }
+    let disc = 0;
+    if (couponObj.type === 'percent') {
+      disc = Math.round((subtotal * Number(couponObj.value || 0)) / 100);
+    } else {
+      disc = Number(couponObj.value || 0);
+    }
+    disc = Math.min(subtotal, Math.max(0, disc));
+    return { valid: true, discount: disc, msg: 'Applied ' + couponObj.code + ' (-' + formatINR(disc) + ')' };
+  }
+
+  function cartTotals() {
+    const sub = cart.reduce(function (s, c) { return s + c.price * c.qty; }, 0);
+    const parcel = (orderType === 'Self Pickup' || orderType === 'Home Delivery') ? 5 : 0;
+    let disc = 0;
+    let couponCode = '';
+    if (appliedCoupon) {
+      const check = computeCouponDiscount(sub, appliedCoupon);
+      if (check.valid) { disc = check.discount; couponCode = appliedCoupon.code; }
+    }
+    return { sub: sub, parcel: parcel, discount: disc, couponCode: couponCode, total: Math.max(0, sub + parcel - disc) };
+  }
+
+  // Render Header Status & Customer Banners
+  function renderStoreStatusUI() {
+    const isOpen = !!state.store.shopOpen;
+    const pill = document.getElementById('headerShopPill');
+    pill.textContent = isOpen ? 'OPEN' : 'CLOSED';
+    pill.className = 'shop-pill ' + (isOpen ? 'open' : 'closed');
+
+    // Customer Closed Banner
+    const closedBanner = document.getElementById('custClosedBanner');
+    document.getElementById('custClosedMsg').textContent = state.store.closedMessage || 'We are currently closed.';
+    closedBanner.classList.toggle('hidden', isOpen);
+
+    // Customer Offer Banner
+    const offerBanner = document.getElementById('custOfferBanner');
+    const offerTxt = (state.store.offerBannerText || '').trim();
+    const activeCoupons = (state.store.coupons || []).filter(function (c) { return c.active; });
+    if (offerTxt && isOpen) {
+      offerBanner.classList.remove('hidden');
+      document.getElementById('custOfferText').textContent = offerTxt;
+      const chip = document.getElementById('custOfferCodeChip');
+      if (activeCoupons.length) {
+        chip.classList.remove('hidden');
+        chip.textContent = activeCoupons[0].code;
+      } else {
+        chip.classList.add('hidden');
+      }
+    } else {
+      offerBanner.classList.add('hidden');
+    }
+
+    // Admin Shop Status Buttons
+    const btnOpen = document.getElementById('setShopOpenBtn');
+    const btnClosed = document.getElementById('setShopClosedBtn');
+    if (btnOpen && btnClosed) {
+      btnOpen.classList.toggle('active', isOpen);
+      btnClosed.classList.toggle('active', !isOpen);
+    }
+  }
+
+  // Render Menu (Customer QR & Staff POS)
+  function renderMenu(prefix, cat, diet, search) {
+    const strip = document.getElementById(prefix + 'CatStrip');
+    strip.innerHTML = CATS.map(function (c) {
+      return '<button type="button" class="cat-tab' + (c === cat ? ' active' : '') + '" data-' + prefix + 'cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+    }).join('');
+
+    const q = search.trim().toLowerCase();
+    const filtered = state.store.menu.filter(function (m) {
+      if (cat !== 'All' && m.cat !== cat) return false;
+      if (diet !== 'ALL' && m.diet !== diet) return false;
+      if (q && m.name.toLowerCase().indexOf(q) === -1 && m.cat.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+
+    const countEl = document.getElementById(prefix + 'CountLabel');
+    if (countEl) countEl.textContent = filtered.length + ' items';
+
+    const shopClosedForCustomer = (prefix === 'cust' && !state.store.shopOpen);
+    const grid = document.getElementById(prefix + 'MenuGrid');
+    grid.innerHTML = filtered.map(function (m) {
+      const oos = isUnavailable(m.id);
+      const disabled = oos || shopClosedForCustomer;
+      const dot = m.diet === 'NONVEG' ? 'veg-dot nonveg' : 'veg-dot';
+      const btns = m.variants.map(function (v) {
+        const lbl = m.variants.length > 1 ? v.l + ' ' : '';
+        return '<button type="button" class="price-btn" ' + (disabled ? 'disabled ' : '') +
+          'data-add-item="' + m.id + '" data-var="' + v.l + '" data-price="' + v.p + '">' +
+          (oos ? 'Unavailable' : '+ ' + lbl + formatINR(v.p)) +
+        '</button>';
+      }).join('');
+
+      return '<div class="menu-card' + (oos ? ' unavailable' : '') + '">' +
+        '<div class="menu-top"><div><div class="menu-name">' + escapeHtml(m.name) + '</div><div class="menu-cat">' + escapeHtml(m.cat) + '</div>' +
+        (oos ? '<span class="unavail-tag">Out of Stock</span>' : '') +
+        '</div><span class="' + dot + '"></span></div>' +
+        '<div class="variant-row">' + btns + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function addToCart(id, name, cat, variant, price) {
+    if (appMode === 'customer' && !state.store.shopOpen) {
+      showToast('Store is currently closed');
+      return;
+    }
+    if (isUnavailable(id)) {
+      showToast('This item is currently unavailable');
+      return;
+    }
+    const key = id + '_' + variant;
+    const ex = cart.find(function (c) { return c.key === key; });
+    if (ex) ex.qty += 1;
+    else cart.push({ key: key, id: id, name: name, cat: cat, variant: variant, price: Number(price), qty: 1 });
+    updateCartBar();
+    showToast('Added: ' + name);
+  }
+
+  function updateCartBar() {
+    const bar = document.getElementById('floatingCartBar');
+    const qty = cart.reduce(function (s, c) { return s + c.qty; }, 0);
+    const t = cartTotals();
+    if (qty > 0 && (appMode === 'customer' || staffTab === 'pos')) {
+      bar.classList.add('show');
+      document.getElementById('cartBarText').textContent = qty + (qty === 1 ? ' item' : ' items') + ' | ' + formatINR(t.total);
+      document.getElementById('cartBarCta').textContent = appMode === 'customer' ? 'Place Order ▶' : 'Checkout Bill ▶';
+    } else {
+      bar.classList.remove('show');
+    }
+  }
+
+  function renderCheckoutModal() {
+    document.getElementById('checkoutTitle').textContent = appMode === 'customer' ? 'Place Your Order (UNSEEN HUNGER)' : 'Counter POS Checkout';
+    document.getElementById('confirmOrderBtn').textContent = appMode === 'customer' ? 'Place Order & Notify Shop' : 'Save Live Order & Bill';
+
+    const list = document.getElementById('checkoutItemsList');
+    if (!cart.length) {
+      list.innerHTML = '<div style="text-align:center; padding:14px; color:var(--muted);">Cart is empty.</div>';
+    } else {
+      list.innerHTML = cart.map(function (c, i) {
+        const v = c.variant && c.variant !== 'Reg' ? ' (' + c.variant + ')' : '';
+        return '<div class="cart-row">' +
+          '<div><strong style="font-size:0.86rem;">' + escapeHtml(c.name + v) + '</strong><div style="font-size:0.75rem; color:var(--muted);">' + formatINR(c.price) + ' × ' + c.qty + '</div></div>' +
+          '<div style="display:flex; align-items:center; gap:6px;"><button type="button" class="qty-btn" data-qdec="' + i + '">-</button><strong>' + c.qty + '</strong><button type="button" class="qty-btn" data-qinc="' + i + '">+</button></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    const deliv = document.getElementById('deliveryBlock');
+    if (orderType === 'Home Delivery') deliv.classList.remove('hidden');
+    else deliv.classList.add('hidden');
+
+    const t = cartTotals();
+    const statusEl = document.getElementById('couponStatusText');
+    if (appliedCoupon) {
+      const chk = computeCouponDiscount(t.sub, appliedCoupon);
+      statusEl.textContent = chk.valid ? '✅ ' + chk.msg : '⚠️ ' + chk.msg;
+      statusEl.style.color = chk.valid ? '#15803d' : '#b45309';
+    } else {
+      const activeList = (state.store.coupons || []).filter(function (c) { return c.active; }).map(function (c) { return c.code; });
+      statusEl.textContent = activeList.length ? 'Available codes: ' + activeList.join(', ') : 'No active promo codes';
+      statusEl.style.color = '#475569';
+    }
+
+    document.getElementById('checkoutSubLine').textContent =
+      'Subtotal: ' + formatINR(t.sub) +
+      (t.parcel ? '  + Parcel: ₹' + t.parcel : '') +
+      (t.discount ? '  - Offer: ' + formatINR(t.discount) : '');
+    document.getElementById('checkoutTotalVal').textContent = formatINR(t.total);
+    updateCartBar();
+  }
+
+  function applyEnteredCoupon() {
+    const code = (document.getElementById('couponCodeInput').value || '').trim().toUpperCase();
+    if (!code) {
+      appliedCoupon = null;
+      renderCheckoutModal();
+      return;
+    }
+    const found = (state.store.coupons || []).find(function (c) { return c.code.toUpperCase() === code && c.active; });
+    if (!found) {
+      appliedCoupon = null;
+      showToast('Invalid or expired offer code');
+      renderCheckoutModal();
+      return;
+    }
+    appliedCoupon = found;
+    const t = cartTotals();
+    const chk = computeCouponDiscount(t.sub, found);
+    showToast(chk.valid ? 'Offer applied! Saved ' + formatINR(chk.discount) : chk.msg);
+    renderCheckoutModal();
+  }
+
+  async function placeOrder() {
+    if (!cart.length) { showToast('Add items first'); return; }
+    if (appMode === 'customer' && !state.store.shopOpen) {
+      showToast('Sorry, store is currently closed');
+      return;
+    }
+    const name = document.getElementById('chkName').value.trim();
+    const phone = (document.getElementById('chkPhone').value || '').replace(/\D/g, '').slice(-10);
+    const addr = document.getElementById('chkAddress').value.trim();
+
+    if (appMode === 'customer' && (!name || phone.length < 10)) {
+      showToast('Please enter your Name & 10-digit Mobile No.');
+      return;
+    }
+    if (orderType === 'Home Delivery' && !addr && !gpsCoords) {
+      showToast('Please enter Delivery Address or tap GPS Location');
+      return;
+    }
+
+    const today = getTodayISO();
+    const t = cartTotals();
+    const tokenNum = String(state.orders.filter(function (o) { return o.date === today; }).length + 1).padStart(3, '0');
+    const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+    const order = {
+      id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      token: '#UH-' + tokenNum,
+      date: today,
+      time: nowTime,
+      source: appMode === 'customer' ? 'QR Customer' : ('Counter (' + state.config.staffName + ')'),
+      status: appMode === 'customer' ? 'pending' : 'completed',
+      orderType: orderType,
+      payMode: payMode,
+      customer: name || 'Walk-in Customer',
+      phone: phone,
+      address: orderType === 'Home Delivery' ? addr : '',
+      gps: orderType === 'Home Delivery' ? gpsCoords : null,
+      items: cart.map(function (c) { return { name: c.name, cat: c.cat, variant: c.variant, price: c.price, qty: c.qty }; }),
+      subtotal: t.sub,
+      parcel: t.parcel,
+      discount: t.discount,
+      couponCode: t.couponCode,
+      total: t.total,
+      createdAt: Date.now()
+    };
+
+    if (phone.length === 10) {
+      const ex = state.customers.find(function (c) { return c.phone === phone; });
+      if (ex) {
+        if (name) ex.name = name;
+        ex.visits = (ex.visits || 1) + 1;
+        ex.totalSpent = (ex.totalSpent || 0) + order.total;
+        ex.lastVisit = today;
+      } else {
+        state.customers.push({ name: name || 'Customer', phone: phone, visits: 1, totalSpent: order.total, lastVisit: today });
+      }
+    }
+
+    state.orders.unshift(order);
+    knownOrderCount = state.orders.length;
+    saveAll(false);
+    SYNC.pushOrder(state.config.firebaseUrl, order);
+
+    cart = [];
+    appliedCoupon = null;
+    gpsCoords = null;
+    document.getElementById('couponCodeInput').value = '';
+    document.getElementById('chkAddress').value = '';
+    document.getElementById('gpsStatusText').textContent = 'Optional GPS pin';
+    document.getElementById('checkoutModal').classList.remove('open');
+    updateCartBar();
+
+    if (appMode === 'customer') {
+      lastPlacedCustOrder = order;
+      document.getElementById('custTokenBadge').textContent = order.token;
+      document.getElementById('custOrderSummaryText').innerHTML =
+        '<strong>' + escapeHtml(order.orderType) + '</strong> • Total: <strong>' + formatINR(order.total) + '</strong>' +
+        (order.discount > 0 ? ' (Saved ' + formatINR(order.discount) + ' with ' + escapeHtml(order.couponCode) + ')' : '') +
+        '<br>Your order is live on Unseen Hunger\'s kitchen screen! Tap below to also send it on WhatsApp.';
+      document.getElementById('customerOrderConfirmedCard').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      SYNC.playBell();
+      showToast('Order ' + order.token + ' placed!');
+    } else {
+      showToast('Bill saved: ' + order.token);
+      refreshUI();
+    }
+  }
+
+  // Render Live Orders
+  function renderLiveOrders() {
+    const pendingCount = state.orders.filter(function (o) { return o.status === 'pending'; }).length;
+    const badge = document.getElementById('liveOrderBadge');
+    if (pendingCount > 0) { badge.style.display = 'inline-block'; badge.textContent = pendingCount; }
+    else badge.style.display = 'none';
+
+    const box = document.getElementById('liveOrdersContainer');
+    if (!state.orders.length) {
+      box.innerHTML = '<div class="card" style="text-align:center; color:var(--muted); padding:24px;">No orders yet. Switch to <strong>Customer QR Menu</strong> above to test Ordering, Promo Code (<code>UNSEEN10</code>), Out-of-Stock, or Shop Closed!</div>';
+      return;
+    }
+
+    box.innerHTML = state.orders.slice(0, 30).map(function (o) {
+      const itemsHtml = o.items.map(function (it) {
+        const v = it.variant && it.variant !== 'Reg' ? ' (' + it.variant + ')' : '';
+        return '<div>• ' + escapeHtml(it.name + v) + ' × <strong>' + it.qty + '</strong> — ' + formatINR(it.price * it.qty) + '</div>';
+      }).join('');
+      const mapUrl = buildMapsLink(o);
+      const delivHtml = o.orderType === 'Home Delivery'
+        ? '<div class="addr-box"><strong>Delivery Address:</strong> ' + escapeHtml(o.address || 'GPS Pin Shared') +
+          (mapUrl ? '<div style="margin-top:6px;"><a class="btn btn-maps btn-sm" href="' + mapUrl + '" target="_blank" rel="noopener">🗺️ Open in Google Maps</a></div>' : '') +
+          '</div>'
+        : '';
+
+      let btns = '';
+      if (o.status === 'pending') btns += '<button type="button" class="btn btn-primary btn-sm" data-set-status="preparing" data-oid="' + o.id + '">Accept &amp; Prepare</button>';
+      else if (o.status === 'preparing') btns += '<button type="button" class="btn btn-green btn-sm" data-set-status="completed" data-oid="' + o.id + '">Mark Delivered</button>';
+      btns += '<button type="button" class="btn btn-whatsapp btn-sm" data-wa-order="' + o.id + '">WhatsApp Summary</button>';
+
+      return '<div class="order-card ' + o.status + '">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">' +
+          '<div><strong style="font-size:1rem;">' + escapeHtml(o.token) + '</strong> <span style="font-size:0.75rem; color:var(--muted);">• ' + escapeHtml(o.time) + ' • ' + escapeHtml(o.source) + '</span></div>' +
+          '<span class="status-pill ' + o.status + '">' + escapeHtml(o.status) + '</span>' +
+        '</div>' +
+        '<div style="font-size:0.84rem; font-weight:700; margin-bottom:5px;">' + escapeHtml(o.customer) + (o.phone ? ' • 📞 ' + escapeHtml(o.phone) : '') + ' • <span style="color:#ea580c;">' + escapeHtml(o.orderType) + '</span> (' + escapeHtml(o.payMode) + ')</div>' +
+        '<div style="font-size:0.82rem; color:#334155; margin-bottom:6px;">' + itemsHtml + '</div>' +
+        (o.discount > 0 ? '<div style="font-size:0.78rem; color:#15803d; font-weight:700; margin-bottom:4px;">Offer Applied (' + escapeHtml(o.couponCode || 'Discount') + '): -' + formatINR(o.discount) + '</div>' : '') +
+        delivHtml +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; flex-wrap:wrap; gap:8px;">' +
+          '<div style="font-size:1.05rem; font-weight:900; color:#c2410c;">Total: ' + formatINR(o.total) + '</div>' +
+          '<div style="display:flex; gap:6px; flex-wrap:wrap;">' + btns + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // Render Admin Store Controls (Stock Toggles, Coupons, Add/Remove Menu)
+  function renderAdminStorePanel() {
+    document.getElementById('closedMsgInput').value = state.store.closedMessage || '';
+    document.getElementById('offerBannerInput').value = state.store.offerBannerText || '';
+
+    // Active Coupons List
+    const cList = document.getElementById('adminCouponsList');
+    const coupons = state.store.coupons || [];
+    cList.innerHTML = coupons.length
+      ? coupons.map(function (c, idx) {
+          const desc = c.type === 'percent' ? c.value + '% OFF' : 'Flat ₹' + c.value + ' OFF';
+          return '<div class="stock-row' + (c.active ? '' : ' oos') + '">' +
+            '<div><strong>' + escapeHtml(c.code) + '</strong> — ' + desc + ' <span style="font-size:0.75rem; color:var(--muted);">(Min ₹' + (c.minOrder || 0) + ')</span></div>' +
+            '<div style="display:flex; gap:5px;">' +
+              '<button type="button" class="btn ' + (c.active ? 'btn-green' : 'btn-outline') + ' btn-sm" data-toggle-coupon="' + idx + '">' + (c.active ? 'Active' : 'Paused') + '</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-coupon="' + idx + '">×</button>' +
+            '</div>' +
+          '</div>';
+        }).join('')
+      : '<div style="font-size:0.82rem; color:var(--muted); text-align:center; padding:10px;">No promo codes yet. Add one below!</div>';
+
+    // Menu Stock & Availability Manager
+    const q = adminMenuSearch.trim().toLowerCase();
+    const list = state.store.menu.filter(function (m) {
+      return !q || m.name.toLowerCase().indexOf(q) !== -1 || m.cat.toLowerCase().indexOf(q) !== -1;
+    });
+
+    const oosCount = state.store.unavailableIds.length;
+    document.getElementById('stockSummaryLabel').textContent = state.store.menu.length + ' total items • ' + oosCount + ' marked Out of Stock';
+
+    const sBox = document.getElementById('adminStockList');
+    sBox.innerHTML = list.slice(0, 60).map(function (m) {
+      const oos = isUnavailable(m.id);
+      const priceStr = m.variants.map(function (v) { return '₹' + v.p; }).join('/');
+      return '<div class="stock-row' + (oos ? ' oos' : '') + '">' +
+        '<div style="min-width:0; flex:1;"><div style="font-weight:700; font-size:0.85rem;">' + escapeHtml(m.name) + '</div><div style="font-size:0.73rem; color:var(--muted);">' + escapeHtml(m.cat) + ' • ' + priceStr + '</div></div>' +
+        '<div style="display:flex; gap:5px; flex-shrink:0;">' +
+          '<button type="button" class="btn ' + (oos ? 'btn-danger' : 'btn-green') + ' btn-sm" data-toggle-stock="' + m.id + '">' + (oos ? 'Out of Stock' : 'Available') + '</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-del-menu="' + m.id + '" title="Remove item">🗑</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderSalesAndCrm() {
+    const today = getTodayISO();
+    const todayOrders = state.orders.filter(function (o) { return o.date === today; });
+    const todayTotal = todayOrders.reduce(function (s, o) { return s + Number(o.total || 0); }, 0);
+    const todayUpi = todayOrders.filter(function (o) { return o.payMode === 'UPI'; }).reduce(function (s, o) { return s + Number(o.total || 0); }, 0);
+    const todayCash = todayOrders.filter(function (o) { return o.payMode !== 'UPI'; }).reduce(function (s, o) { return s + Number(o.total || 0); }, 0);
+
+    document.getElementById('kpiTodaySales').textContent = formatINR(todayTotal);
+    document.getElementById('kpiTodayOrders').textContent = todayOrders.length + ' orders';
+    document.getElementById('kpiTodayUpi').textContent = formatINR(todayUpi);
+    document.getElementById('kpiTodayCash').textContent = 'Cash/COD: ' + formatINR(todayCash);
+    document.getElementById('kpiCustCount').textContent = state.customers.length;
+
+    const itemStats = {};
+    state.orders.forEach(function (o) {
+      o.items.forEach(function (it) {
+        if (!itemStats[it.name]) itemStats[it.name] = { name: it.name, qty: 0, rev: 0 };
+        itemStats[it.name].qty += it.qty;
+        itemStats[it.name].rev += it.price * it.qty;
+      });
+    });
+    const top = Object.values(itemStats).sort(function (a, b) { return b.qty - a.qty; });
+    document.getElementById('topItemsBody').innerHTML = top.length
+      ? top.slice(0, 15).map(function (it, i) { return '<tr><td>' + (i + 1) + '</td><td><strong>' + escapeHtml(it.name) + '</strong></td><td class="num">' + it.qty + '</td><td class="num">' + formatINR(it.rev) + '</td></tr>'; }).join('')
+      : '<tr><td colspan="4" style="text-align:center; padding:16px; color:var(--muted);">No sales yet.</td></tr>';
+
+    document.getElementById('crmListBox').innerHTML = state.customers.length
+      ? state.customers.map(function (c) {
+          return '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #e2e8f0; font-size:0.83rem;">' +
+            '<div><strong>' + escapeHtml(c.name) + '</strong> (+91 ' + escapeHtml(c.phone) + ')</div>' +
+            '<div style="color:#ea580c; font-weight:700;">' + c.visits + ' visits • ' + formatINR(c.totalSpent) + '</div>' +
+          '</div>';
+        }).join('')
+      : '<div style="text-align:center; padding:14px; color:var(--muted); font-size:0.83rem;">Customers saved privately when orders are placed.</div>';
+  }
+
+  function renderSetup() {
+    document.getElementById('firebaseUrlInput').value = state.config.firebaseUrl || '';
+    document.getElementById('shopWaInput').value = state.config.shopWa || '918777424180';
+    document.getElementById('staffNameInput').value = state.config.staffName || 'Admin';
+    document.getElementById('staffRoleSelect').value = state.config.staffRole || 'Admin';
+    document.getElementById('activeStaffDisplay').textContent = (state.config.staffName || 'Admin') + ' (' + (state.config.staffRole || 'Admin') + ')';
+    document.getElementById('qrLinkDisplay').textContent = window.location.href.split('#')[0] + '#order';
+
+    const sel = document.getElementById('newItemCat');
+    sel.innerHTML = CATS.filter(function (c) { return c !== 'All'; }).map(function (c) {
+      return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+    }).join('');
+  }
+
+  function refreshUI() {
+    renderStoreStatusUI();
+    const isLockedCustomer = window.location.hash === '#order';
+    if (isLockedCustomer) {
+      appMode = 'customer';
+      document.getElementById('modeSwitchWrap').classList.add('hidden');
+    }
+    document.body.classList.toggle('customer-only', appMode === 'customer');
+    document.querySelectorAll('#modeSwitchWrap .mode-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-mode') === appMode);
+    });
+
+    document.querySelectorAll('.view-panel').forEach(function (p) { p.classList.remove('active'); });
+    if (appMode === 'customer') {
+      document.getElementById('view-customer').classList.add('active');
+      renderMenu('cust', custCat, custDiet, custSearch);
+    } else {
+      document.getElementById('view-' + staffTab).classList.add('active');
+      document.querySelectorAll('.bottom-nav .nav-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-tab') === staffTab);
+      });
+      if (staffTab === 'live') renderLiveOrders();
+      if (staffTab === 'pos') renderMenu('pos', posCat, posDiet, posSearch);
+      if (staffTab === 'admin') renderAdminStorePanel();
+      if (staffTab === 'sales') renderSalesAndCrm();
+    }
+    updateCartBar();
+  }
+
+  function triggerDownload(blob, name) {
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = u; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+  }
+
+  function initEvents() {
+    document.querySelectorAll('#modeSwitchWrap .mode-btn').forEach(function (b) {
+      b.addEventListener('click', function () { appMode = b.getAttribute('data-mode'); refreshUI(); });
+    });
+
+    document.querySelectorAll('.bottom-nav .nav-btn').forEach(function (b) {
+      b.addEventListener('click', function () { staffTab = b.getAttribute('data-tab'); refreshUI(); });
+    });
+
+    // Customer menu controls
+    const cs = document.getElementById('custSearchInput');
+    const ccs = document.getElementById('custClearSearch');
+    cs.addEventListener('input', function () { custSearch = cs.value; ccs.style.display = custSearch ? 'block' : 'none'; renderMenu('cust', custCat, custDiet, custSearch); });
+    ccs.addEventListener('click', function () { custSearch = ''; cs.value = ''; ccs.style.display = 'none'; renderMenu('cust', custCat, custDiet, custSearch); });
+    document.getElementById('custCatStrip').addEventListener('click', function (e) {
+      const c = e.target.getAttribute('data-custcat');
+      if (c) { custCat = c; renderMenu('cust', custCat, custDiet, custSearch); }
+    });
+    document.querySelectorAll('[data-cdiet]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        custDiet = b.getAttribute('data-cdiet');
+        document.querySelectorAll('[data-cdiet]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        renderMenu('cust', custCat, custDiet, custSearch);
+      });
+    });
+
+    // POS menu controls
+    const ps = document.getElementById('posSearchInput');
+    const pcs = document.getElementById('posClearSearch');
+    ps.addEventListener('input', function () { posSearch = ps.value; pcs.style.display = posSearch ? 'block' : 'none'; renderMenu('pos', posCat, posDiet, posSearch); });
+    pcs.addEventListener('click', function () { posSearch = ''; ps.value = ''; pcs.style.display = 'none'; renderMenu('pos', posCat, posDiet, posSearch); });
+    document.getElementById('posCatStrip').addEventListener('click', function (e) {
+      const c = e.target.getAttribute('data-poscat');
+      if (c) { posCat = c; renderMenu('pos', posCat, posDiet, posSearch); }
+    });
+    document.querySelectorAll('[data-pdiet]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        posDiet = b.getAttribute('data-pdiet');
+        document.querySelectorAll('[data-pdiet]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        renderMenu('pos', posCat, posDiet, posSearch);
+      });
+    });
+
+    // Delegated clicks
+    document.body.addEventListener('click', function (e) {
+      const addBtn = e.target.closest('[data-add-item]');
+      if (addBtn) {
+        const id = addBtn.getAttribute('data-add-item');
+        const m = state.store.menu.find(function (x) { return x.id === id; });
+        if (m) addToCart(m.id, m.name, m.cat, addBtn.getAttribute('data-var'), addBtn.getAttribute('data-price'));
+        return;
+      }
+
+      const stBtn = e.target.closest('[data-set-status]');
+      if (stBtn) {
+        const ord = state.orders.find(function (o) { return o.id === stBtn.getAttribute('data-oid'); });
+        if (ord) {
+          ord.status = stBtn.getAttribute('data-set-status');
+          saveAll(false); SYNC.pushOrder(state.config.firebaseUrl, ord);
+          renderLiveOrders(); showToast('Order ' + ord.token + ' → ' + ord.status.toUpperCase());
+        }
+        return;
+      }
+
+      const waBtn = e.target.closest('[data-wa-order]');
+      if (waBtn) {
+        const ord = state.orders.find(function (o) { return o.id === waBtn.getAttribute('data-wa-order'); });
+        if (ord) {
+          const msg = buildWhatsAppOrderMsg(ord);
+          const target = ord.phone ? '91' + ord.phone : state.config.shopWa;
+          window.open('https://wa.me/' + target + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+        }
+        return;
+      }
+
+      const stockBtn = e.target.closest('[data-toggle-stock]');
+      if (stockBtn) {
+        const mid = stockBtn.getAttribute('data-toggle-stock');
+        const idx = state.store.unavailableIds.indexOf(mid);
+        if (idx === -1) state.store.unavailableIds.push(mid);
+        else state.store.unavailableIds.splice(idx, 1);
+        saveAll(true);
+        renderAdminStorePanel();
+        showToast(idx === -1 ? 'Marked Out of Stock (Live on QR!)' : 'Marked Available Again');
+        return;
+      }
+
+      const delMenuBtn = e.target.closest('[data-del-menu]');
+      if (delMenuBtn) {
+        const mid = delMenuBtn.getAttribute('data-del-menu');
+        state.store.menu = state.store.menu.filter(function (m) { return m.id !== mid; });
+        saveAll(true);
+        renderAdminStorePanel();
+        showToast('Item removed from menu');
+        return;
+      }
+
+      const togCoup = e.target.closest('[data-toggle-coupon]');
+      if (togCoup) {
+        const idx = parseInt(togCoup.getAttribute('data-toggle-coupon'), 10);
+        if (state.store.coupons[idx]) {
+          state.store.coupons[idx].active = !state.store.coupons[idx].active;
+          saveAll(true); renderAdminStorePanel(); renderStoreStatusUI();
+          showToast('Coupon status updated');
+        }
+        return;
+      }
+
+      const delCoup = e.target.closest('[data-del-coupon]');
+      if (delCoup) {
+        const idx = parseInt(delCoup.getAttribute('data-del-coupon'), 10);
+        state.store.coupons.splice(idx, 1);
+        saveAll(true); renderAdminStorePanel(); renderStoreStatusUI();
+        showToast('Coupon deleted');
+      }
+    });
+
+    // Shop Open / Closed + Banner Form
+    document.getElementById('setShopOpenBtn').addEventListener('click', function () {
+      state.store.shopOpen = true;
+      saveAll(true); renderStoreStatusUI(); showToast('🟢 Store is now OPEN for QR Orders');
+    });
+    document.getElementById('setShopClosedBtn').addEventListener('click', function () {
+      state.store.shopOpen = false;
+      saveAll(true); renderStoreStatusUI(); showToast('🔴 Store is now CLOSED on QR Menu');
+    });
+    document.getElementById('saveBannerSettingsBtn').addEventListener('click', function () {
+      state.store.closedMessage = document.getElementById('closedMsgInput').value.trim();
+      state.store.offerBannerText = document.getElementById('offerBannerInput').value.trim();
+      saveAll(true); renderStoreStatusUI(); showToast('Store banners updated live!');
+    });
+
+    // Add Coupon Form
+    document.getElementById('addCouponForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const code = document.getElementById('newCoupCode').value.trim().toUpperCase().replace(/\s+/g, '');
+      const type = document.getElementById('newCoupType').value;
+      const val = parseFloat(document.getElementById('newCoupVal').value);
+      const minO = parseFloat(document.getElementById('newCoupMin').value) || 0;
+      if (!code || !val) return;
+      state.store.coupons = state.store.coupons.filter(function (c) { return c.code !== code; });
+      state.store.coupons.unshift({ code: code, type: type, value: val, minOrder: minO, active: true });
+      saveAll(true);
+      document.getElementById('newCoupCode').value = '';
+      document.getElementById('newCoupVal').value = '';
+      document.getElementById('newCoupMin').value = '';
+      renderAdminStorePanel(); renderStoreStatusUI();
+      showToast('Promo code ' + code + ' added!');
+    });
+
+    // Admin Stock Search & Add New Menu Item
+    document.getElementById('adminMenuSearchInput').addEventListener('input', function (e) {
+      adminMenuSearch = e.target.value;
+      renderAdminStorePanel();
+    });
+    document.getElementById('addNewMenuItemForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('newItemName').value.trim();
+      const cat = document.getElementById('newItemCat').value;
+      const diet = document.getElementById('newItemDiet').value;
+      const p1 = parseFloat(document.getElementById('newItemP1').value);
+      const p2 = parseFloat(document.getElementById('newItemP2').value);
+      if (!name || !p1) return;
+      const variants = p2 > 0 ? [{ l: 'S/H', p: p1 }, { l: 'L/F', p: p2 }] : [{ l: 'Reg', p: p1 }];
+      state.store.menu.unshift({ id: 'new_' + Date.now(), name: name, cat: cat, diet: diet, variants: variants });
+      saveAll(true);
+      document.getElementById('newItemName').value = '';
+      document.getElementById('newItemP1').value = '';
+      document.getElementById('newItemP2').value = '';
+      renderAdminStorePanel();
+      showToast('Added "' + name + '" to Live QR Menu!');
+    });
+
+    // Checkout & Coupon Apply
+    document.getElementById('floatingCartBar').addEventListener('click', function () {
+      renderCheckoutModal();
+      document.getElementById('checkoutModal').classList.add('open');
+    });
+    document.getElementById('closeCheckoutBtn').addEventListener('click', function () { document.getElementById('checkoutModal').classList.remove('open'); });
+    document.getElementById('clearCartBtn').addEventListener('click', function () {
+      cart = []; appliedCoupon = null; renderCheckoutModal(); document.getElementById('checkoutModal').classList.remove('open');
+    });
+    document.getElementById('applyCouponBtn').addEventListener('click', applyEnteredCoupon);
+
+    document.getElementById('checkoutItemsList').addEventListener('click', function (e) {
+      const inc = e.target.getAttribute('data-qinc');
+      const dec = e.target.getAttribute('data-qdec');
+      if (inc !== null) { cart[parseInt(inc, 10)].qty += 1; renderCheckoutModal(); }
+      else if (dec !== null) {
+        const idx = parseInt(dec, 10); cart[idx].qty -= 1;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        renderCheckoutModal();
+      }
+    });
+
+    document.querySelectorAll('#orderTypeGroup .opt-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        orderType = b.getAttribute('data-otype');
+        document.querySelectorAll('#orderTypeGroup .opt-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+        renderCheckoutModal();
+      });
+    });
+    document.querySelectorAll('#payModeGroup .opt-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        payMode = b.getAttribute('data-pmode');
+        document.querySelectorAll('#payModeGroup .opt-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+      });
+    });
+
+    document.getElementById('getGpsBtn').addEventListener('click', function () {
+      const st = document.getElementById('gpsStatusText');
+      if (!navigator.geolocation) { st.textContent = 'GPS not supported'; return; }
+      st.textContent = 'Getting GPS...';
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        gpsCoords = { lat: pos.coords.latitude.toFixed(6), lng: pos.coords.longitude.toFixed(6) };
+        st.textContent = '✅ GPS Pinned (' + gpsCoords.lat + ', ' + gpsCoords.lng + ')';
+        showToast('GPS Location attached!');
+      }, function () { st.textContent = 'GPS denied — type address above'; }, { enableHighAccuracy: true, timeout: 8000 });
+    });
+
+    document.getElementById('confirmOrderBtn').addEventListener('click', placeOrder);
+
+    document.getElementById('custSendWhatsAppBtn').addEventListener('click', function () {
+      if (!lastPlacedCustOrder) return;
+      const wa = (state.config.shopWa || '918777424180').replace(/\D/g, '');
+      window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(buildWhatsAppOrderMsg(lastPlacedCustOrder)), '_blank', 'noopener');
+    });
+    document.getElementById('custNewOrderBtn').addEventListener('click', function () {
+      document.getElementById('customerOrderConfirmedCard').classList.add('hidden');
+    });
+
+    // Custom Item Modal
+    document.getElementById('openCustomBtn').addEventListener('click', function () {
+      document.getElementById('cName').value = ''; document.getElementById('cAmt').value = '';
+      document.getElementById('customModal').classList.add('open');
+    });
+    document.getElementById('closeCustomBtn').addEventListener('click', function () { document.getElementById('customModal').classList.remove('open'); });
+    document.getElementById('customForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const n = document.getElementById('cName').value.trim();
+      const a = parseFloat(document.getElementById('cAmt').value);
+      if (n && a > 0) { addToCart('cust_' + Date.now(), n, 'Custom', 'Reg', a); document.getElementById('customModal').classList.remove('open'); }
+    });
+
+    // Live Orders & Cloud Config
+    document.getElementById('testBellBtn').addEventListener('click', function () { SYNC.playBell(); showToast('🔔 Bell tested!'); });
+    document.getElementById('refreshCloudBtn').addEventListener('click', function () { syncCloud(false); });
+    document.getElementById('cloudConfigForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      state.config.firebaseUrl = document.getElementById('firebaseUrlInput').value.trim();
+      state.config.shopWa = document.getElementById('shopWaInput').value.trim() || '918777424180';
+      state.config.staffName = document.getElementById('staffNameInput').value.trim() || 'Admin';
+      state.config.staffRole = document.getElementById('staffRoleSelect').value;
+      saveAll(true); renderSetup(); syncCloud(false);
+    });
+    document.getElementById('copyQrLinkBtn').addEventListener('click', function () {
+      const txt = document.getElementById('qrLinkDisplay').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { showToast('Customer QR Link copied!'); });
+      else showToast('Copy the link shown above');
+    });
+
+    // Exports
+    document.getElementById('exportSalesCsvBtn').addEventListener('click', function () {
+      if (!state.orders.length) { showToast('No sales yet'); return; }
+      const rows = [['Token', 'Date', 'Time', 'Type', 'Customer', 'Phone', 'Address', 'Coupon', 'Discount', 'Pay Mode', 'Total']];
+      state.orders.forEach(function (o) { rows.push([o.token, o.date, o.time, o.orderType, o.customer, o.phone, o.address, o.couponCode || '-', o.discount || 0, o.payMode, o.total]); });
+      const csv = '\uFEFF' + rows.map(function (r) { return r.map(function (x) { return '"' + String(x || '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+      triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'UnseenHunger_LiveSales_' + getTodayISO() + '.csv');
+    });
+    document.getElementById('exportVcfBtn').addEventListener('click', function () {
+      if (!state.customers.length) { showToast('No customers yet'); return; }
+      const vcf = state.customers.map(function (c) {
+        return 'BEGIN:VCARD\nVERSION:3.0\nFN:UH - ' + c.name + '\nTEL;TYPE=CELL:+91' + c.phone + '\nEND:VCARD';
+      }).join('\n');
+      triggerDownload(new Blob([vcf], { type: 'text/vcard;charset=utf-8' }), 'UnseenHunger_Customers_' + getTodayISO() + '.vcf');
+      showToast('Contacts (.vcf) downloaded!');
+    });
+  }
+
+  loadAll();
+  initEvents();
+  renderSetup();
+  refreshUI();
+  syncCloud(true);
+
+  clearInterval(syncTimer);
+  syncTimer = setInterval(function () {
+    if (SYNC.getCleanBase(state.config.firebaseUrl)) syncCloud(true);
+  }, 6000);
+})();
+
+  </script>
+</body>
+</html>
