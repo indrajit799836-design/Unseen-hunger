@@ -374,7 +374,8 @@ td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; }
         </div>
         <div id="custOrderSummaryText" style="font-size:0.84rem; color:#1e293b; margin-bottom:10px;"></div>
         <div class="btn-row" style="margin-top:0;">
-          <button id="custSendWhatsAppBtn" type="button" class="btn btn-whatsapp" style="flex:1;">Send Order on WhatsApp to Shop</button>
+          <button id="custDownloadPdfBtn" type="button" class="btn btn-primary" style="flex:1;">📄 Download Bill PDF</button>
+          <button id="custSendWhatsAppBtn" type="button" class="btn btn-whatsapp">Share PDF (WhatsApp)</button>
           <button id="custNewOrderBtn" type="button" class="btn btn-outline btn-sm">New Order</button>
         </div>
       </div>
@@ -764,6 +765,19 @@ td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; }
     </div>
   </div>
 
+  <!-- Official Customer Bill PDF Modal -->
+  <div id="billPdfModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="billPdfModalTitle" class="card-title" style="margin-bottom:8px;">Official Bill Receipt (PDF)</h3>
+      <div id="billPdfPreviewBox" style="background:#e2e8f0; border-radius:10px; padding:8px; max-height:58vh; overflow-y:auto; text-align:center;"></div>
+      <div class="btn-row">
+        <button id="modalSharePdfBtn" type="button" class="btn btn-whatsapp" style="flex:1;">Share PDF (WhatsApp)</button>
+        <button id="modalDownloadPdfBtn" type="button" class="btn btn-primary">Download PDF</button>
+        <button id="closeBillPdfModalBtn" type="button" class="btn btn-outline">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirm Delete Order Modal -->
   <div id="confirmDeleteModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:360px;">
@@ -1094,6 +1108,7 @@ window.UH_SYNC = (function () {
   let salesRange = 'today';
   let salesPieMode = 'items';
   let pendingDeleteOrderId = null;
+  let activeBillOrder = null;
   let syncTimer = null;
 
   function getTodayISO() {
@@ -1182,6 +1197,177 @@ window.UH_SYNC = (function () {
     if (order.gps && order.gps.lat && order.gps.lng) return 'https://maps.google.com/?q=' + order.gps.lat + ',' + order.gps.lng;
     if (order.address) return 'https://maps.google.com/?q=' + encodeURIComponent(order.address);
     return '';
+  }
+
+
+  // ============================================================
+  // OFFICIAL UNSEEN HUNGER PDF BILL RECEIPT GENERATOR
+  // ============================================================
+  function renderReceiptCanvas(order) {
+    const W = 820;
+    const itemCount = (order.items || []).length;
+    const hasDeliv = order.orderType === 'Home Delivery' && order.address;
+    const H = Math.max(960, 620 + itemCount * 46 + (hasDeliv ? 90 : 0));
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4; ctx.strokeRect(24, 24, W - 48, H - 48);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.strokeRect(32, 32, W - 64, H - 64);
+
+    let y = 58;
+    ctx.fillStyle = '#ea580c'; ctx.font = 'bold 40px Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('UNSEEN HUNGER', W / 2, y); y += 48;
+
+    ctx.fillStyle = '#334155'; ctx.font = '18px Arial, sans-serif';
+    ctx.fillText("Food & Coffee Cart  |  48' Block South Sinthe", W / 2, y); y += 26;
+    ctx.fillText('WhatsApp & Call: 8777424180 / 8961231841', W / 2, y); y += 36;
+
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(48, y, W - 96, 42);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px Arial, sans-serif'; ctx.textBaseline = 'middle';
+    ctx.fillText('OFFICIAL CUSTOMER BILL / RECEIPT', W / 2, y + 21); y += 58;
+
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 18px Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('Bill No: ' + (order.token || '-'), 52, y);
+    ctx.textAlign = 'right';
+    ctx.fillText((order.date || '') + '  ' + (order.time || ''), W - 52, y); y += 30;
+
+    ctx.textAlign = 'left'; ctx.font = '18px Arial, sans-serif'; ctx.fillStyle = '#334155';
+    ctx.fillText('Customer: ' + (order.customer || 'Walk-in'), 52, y);
+    ctx.textAlign = 'right';
+    ctx.fillText((order.orderType || 'Dine-In') + '  |  ' + (order.payMode || 'UPI'), W - 52, y); y += 34;
+
+    if (hasDeliv) {
+      ctx.fillStyle = '#eff6ff'; ctx.fillRect(48, y, W - 96, 56);
+      ctx.strokeStyle = '#bfdbfe'; ctx.strokeRect(48, y, W - 96, 56);
+      ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 16px Arial, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('Delivery Address: ' + String(order.address).slice(0, 62), 60, y + 28);
+      y += 70;
+    }
+
+    // Table Header
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(48, y, W - 96, 40);
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.strokeRect(48, y, W - 96, 40);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 17px Arial, sans-serif';
+    ctx.textAlign = 'left'; ctx.fillText('Sr.  Item', 60, y + 20);
+    ctx.textAlign = 'center'; ctx.fillText('Qty', 540, y + 20);
+    ctx.textAlign = 'right'; ctx.fillText('Amount', W - 60, y + 20);
+    y += 40;
+
+    (order.items || []).forEach(function (it, i) {
+      const v = (it.variant && it.variant !== 'Reg' && it.variant !== 'Regular') ? ' (' + it.variant + ')' : '';
+      ctx.fillStyle = i % 2 === 1 ? '#f8fafc' : '#ffffff';
+      ctx.fillRect(48, y, W - 96, 44);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.strokeRect(48, y, W - 96, 44);
+      ctx.fillStyle = '#0f172a'; ctx.font = '18px Arial, sans-serif';
+      ctx.textAlign = 'left'; ctx.fillText((i + 1) + '.  ' + (it.name + v).slice(0, 38), 60, y + 22);
+      ctx.textAlign = 'center'; ctx.fillText(String(it.qty), 540, y + 22);
+      ctx.textAlign = 'right'; ctx.font = 'bold 18px Arial, sans-serif';
+      ctx.fillText(formatINR(it.price * it.qty), W - 60, y + 22);
+      y += 44;
+    });
+
+    y += 18;
+    ctx.font = '18px Arial, sans-serif'; ctx.fillStyle = '#334155';
+    ctx.textAlign = 'left'; ctx.fillText('Subtotal', 460, y);
+    ctx.textAlign = 'right'; ctx.fillText(formatINR(order.subtotal || order.total), W - 60, y); y += 28;
+
+    if (order.parcel > 0) {
+      ctx.textAlign = 'left'; ctx.fillText('Parcel Charges', 460, y);
+      ctx.textAlign = 'right'; ctx.fillText(formatINR(order.parcel), W - 60, y); y += 28;
+    }
+    if (order.discount > 0) {
+      ctx.fillStyle = '#15803d';
+      ctx.textAlign = 'left'; ctx.fillText('Offer (' + (order.couponCode || 'Discount') + ')', 460, y);
+      ctx.textAlign = 'right'; ctx.fillText('-' + formatINR(order.discount), W - 60, y); y += 28;
+    }
+
+    y += 8;
+    ctx.fillStyle = '#fff7ed'; ctx.fillRect(48, y, W - 96, 56);
+    ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2.5; ctx.strokeRect(48, y, W - 96, 56);
+    ctx.fillStyle = '#c2410c'; ctx.font = 'bold 25px Arial, sans-serif';
+    ctx.textAlign = 'left'; ctx.fillText('GRAND TOTAL', 64, y + 28);
+    ctx.textAlign = 'right'; ctx.fillText(formatINR(order.total), W - 64, y + 28); y += 84;
+
+    ctx.fillStyle = '#475569'; ctx.font = 'italic 18px Arial, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Thank you for ordering from UNSEEN HUNGER! Visit again!', W / 2, y);
+    return cv;
+  }
+
+  function buildReceiptPdfBlob(canvas) {
+    const encoder = new TextEncoder();
+    const chunks = [];
+    let offset = 0;
+    function pushStr(s) { const b = encoder.encode(s); chunks.push(b); offset += b.length; }
+    function pushBytes(u8) { chunks.push(u8); offset += u8.length; }
+    const b64 = canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
+    const bin = atob(b64);
+    const jpg = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+    const pw = 595, ph = Math.round(595 * (canvas.height / canvas.width));
+    const offs = new Array(6);
+    pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    offs[1] = offset; pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offs[2] = offset; pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    offs[3] = offset; pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    offs[4] = offset; pushStr('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n');
+    pushBytes(jpg);
+    pushStr('\nendstream\nendobj\n');
+    const cmd = 'q\n' + pw + ' 0 0 ' + ph + ' 0 0 cm\n/Im0 Do\nQ\n';
+    offs[5] = offset; pushStr('5 0 obj\n<< /Length ' + cmd.length + ' >>\nstream\n' + cmd + 'endstream\nendobj\n');
+    const xref = offset;
+    pushStr('xref\n0 6\n0000000000 65535 f \n');
+    for (let i = 1; i <= 5; i++) pushStr(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+    pushStr('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  async function shareOrDownloadReceiptPdf(order, mode) {
+    const cv = renderReceiptCanvas(order);
+    const pdfBlob = buildReceiptPdfBlob(cv);
+    const safeToken = String(order.token || 'Bill').replace(/[^a-zA-Z0-9_-]/g, '');
+    const fname = 'UnseenHunger_' + safeToken + '_' + (order.date || getTodayISO()) + '.pdf';
+
+    if (mode === 'share') {
+      try {
+        const f = new File([pdfBlob], fname, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) {
+          await navigator.share({
+            files: [f],
+            title: 'UNSEEN HUNGER Bill ' + (order.token || ''),
+            text: 'Official Bill Receipt from UNSEEN HUNGER'
+          });
+          showToast('Bill PDF shared!');
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      // Fallback: download PDF cleanly so user can attach it in WhatsApp (NO plain text!)
+      triggerDownload(pdfBlob, fname);
+      showToast('Bill PDF downloaded! Attach in WhatsApp');
+      return;
+    }
+
+    triggerDownload(pdfBlob, fname);
+    showToast('Bill PDF downloaded: ' + fname);
+  }
+
+  function openBillPdfModal(order) {
+    activeBillOrder = order;
+    const cv = renderReceiptCanvas(order);
+    document.getElementById('billPdfModalTitle').textContent = 'Official Bill ' + (order.token || '') + ' (PDF)';
+    const box = document.getElementById('billPdfPreviewBox');
+    box.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = cv.toDataURL('image/png');
+    img.alt = 'Official Bill Receipt';
+    img.style.maxWidth = '100%';
+    img.style.borderRadius = '6px';
+    box.appendChild(img);
+    document.getElementById('billPdfModal').classList.add('open');
   }
 
   function buildWhatsAppOrderMsg(order) {
@@ -1494,6 +1680,7 @@ window.UH_SYNC = (function () {
     } else {
       showToast('Bill saved: ' + order.token);
       refreshUI();
+      openBillPdfModal(order);
     }
   }
 
@@ -1525,7 +1712,7 @@ window.UH_SYNC = (function () {
       let btns = '';
       if (o.status === 'pending') btns += '<button type="button" class="btn btn-primary btn-sm" data-set-status="preparing" data-oid="' + o.id + '">Accept &amp; Prepare</button>';
       else if (o.status === 'preparing') btns += '<button type="button" class="btn btn-green btn-sm" data-set-status="completed" data-oid="' + o.id + '">Mark Delivered</button>';
-      btns += '<button type="button" class="btn btn-whatsapp btn-sm" data-wa-order="' + o.id + '">WhatsApp Summary</button>';
+      btns += '<button type="button" class="btn btn-whatsapp btn-sm" data-bill-pdf="' + o.id + '">📄 Bill PDF / Share</button>';
       btns += '<button type="button" class="btn btn-danger btn-sm" data-del-order="' + o.id + '" data-del-token="' + escapeHtml(o.token) + '">Delete</button>';
 
       return '<div class="order-card ' + o.status + '">' +
@@ -1822,14 +2009,10 @@ window.UH_SYNC = (function () {
         return;
       }
 
-      const waBtn = e.target.closest('[data-wa-order]');
-      if (waBtn) {
-        const ord = state.orders.find(function (o) { return o.id === waBtn.getAttribute('data-wa-order'); });
-        if (ord) {
-          const msg = buildWhatsAppOrderMsg(ord);
-          const target = ord.phone ? '91' + ord.phone : state.config.shopWa;
-          window.open('https://wa.me/' + target + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-        }
+      const pdfBtn = e.target.closest('[data-bill-pdf]');
+      if (pdfBtn) {
+        const ord = state.orders.find(function (o) { return o.id === pdfBtn.getAttribute('data-bill-pdf'); });
+        if (ord) openBillPdfModal(ord);
         return;
       }
 
@@ -1989,10 +2172,20 @@ window.UH_SYNC = (function () {
 
     document.getElementById('confirmOrderBtn').addEventListener('click', placeOrder);
 
+    document.getElementById('custDownloadPdfBtn').addEventListener('click', function () {
+      if (lastPlacedCustOrder) shareOrDownloadReceiptPdf(lastPlacedCustOrder, 'download');
+    });
     document.getElementById('custSendWhatsAppBtn').addEventListener('click', function () {
-      if (!lastPlacedCustOrder) return;
-      const wa = (state.config.shopWa || '918777424180').replace(/\D/g, '');
-      window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(buildWhatsAppOrderMsg(lastPlacedCustOrder)), '_blank', 'noopener');
+      if (lastPlacedCustOrder) shareOrDownloadReceiptPdf(lastPlacedCustOrder, 'share');
+    });
+    document.getElementById('modalSharePdfBtn').addEventListener('click', function () {
+      if (activeBillOrder) shareOrDownloadReceiptPdf(activeBillOrder, 'share');
+    });
+    document.getElementById('modalDownloadPdfBtn').addEventListener('click', function () {
+      if (activeBillOrder) shareOrDownloadReceiptPdf(activeBillOrder, 'download');
+    });
+    document.getElementById('closeBillPdfModalBtn').addEventListener('click', function () {
+      document.getElementById('billPdfModal').classList.remove('open');
     });
     document.getElementById('custNewOrderBtn').addEventListener('click', function () {
       document.getElementById('customerOrderConfirmedCard').classList.add('hidden');
