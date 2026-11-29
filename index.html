@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#ea580c" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>UNSEEN HUNGER — QR Menu &amp; Live POS (with Sales Pie Chart)</title>
+  <title>UNSEEN HUNGER — QR Menu &amp; Live POS</title>
   <style>
 :root {
   --primary: #ea580c;
@@ -764,6 +764,18 @@ td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; }
     </div>
   </div>
 
+  <!-- Confirm Delete Order Modal -->
+  <div id="confirmDeleteModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:360px;">
+      <h3 class="card-title" style="color:#dc2626; margin-bottom:6px;">Delete / Cancel Order?</h3>
+      <p id="confirmDeleteText" style="font-size:0.84rem; color:#475569; margin:0 0 12px;">This order will be permanently deleted from all phones and removed from Sales.</p>
+      <div class="btn-row">
+        <button id="confirmDeleteYesBtn" type="button" class="btn btn-danger" style="flex:1;">Yes, Delete</button>
+        <button id="confirmDeleteNoBtn" type="button" class="btn btn-outline" style="flex:1;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
   <script>
 // ============================================================
@@ -956,6 +968,17 @@ window.UH_SYNC = (function () {
     } catch (e) { return false; }
   }
 
+  async function deleteOrder(firebaseUrl, orderId) {
+    const base = getCleanBase(firebaseUrl);
+    if (!base) return false;
+    try {
+      const res = await fetch(base + '/orders/' + encodeURIComponent(orderId) + '.json', {
+        method: 'DELETE'
+      });
+      return res.ok;
+    } catch (e) { return false; }
+  }
+
   // Push live store settings (shopOpen, closedMsg, offerBanner, coupons, unavailableIds, customMenu)
   async function pushStoreSettings(firebaseUrl, storeData) {
     const base = getCleanBase(firebaseUrl);
@@ -1015,6 +1038,7 @@ window.UH_SYNC = (function () {
     saveLocal: saveLocal,
     loadLocal: loadLocal,
     pushOrder: pushOrder,
+    deleteOrder: deleteOrder,
     pushStoreSettings: pushStoreSettings,
     pullAll: pullAll,
     playBell: playBell
@@ -1069,6 +1093,7 @@ window.UH_SYNC = (function () {
   let knownOrderCount = 0;
   let salesRange = 'today';
   let salesPieMode = 'items';
+  let pendingDeleteOrderId = null;
   let syncTimer = null;
 
   function getTodayISO() {
@@ -1138,10 +1163,9 @@ window.UH_SYNC = (function () {
       if (!Array.isArray(state.store.coupons)) state.store.coupons = [];
     }
 
-    const map = {};
-    state.orders.forEach(function (o) { map[o.id] = o; });
-    (res.orders || []).forEach(function (o) { if (o && o.id) map[o.id] = o; });
-    const merged = Object.values(map).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    const merged = (res.orders || [])
+      .filter(function (o) { return o && o.id; })
+      .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
 
     if (merged.length > knownOrderCount && appMode === 'staff') {
       SYNC.playBell();
@@ -1502,6 +1526,7 @@ window.UH_SYNC = (function () {
       if (o.status === 'pending') btns += '<button type="button" class="btn btn-primary btn-sm" data-set-status="preparing" data-oid="' + o.id + '">Accept &amp; Prepare</button>';
       else if (o.status === 'preparing') btns += '<button type="button" class="btn btn-green btn-sm" data-set-status="completed" data-oid="' + o.id + '">Mark Delivered</button>';
       btns += '<button type="button" class="btn btn-whatsapp btn-sm" data-wa-order="' + o.id + '">WhatsApp Summary</button>';
+      btns += '<button type="button" class="btn btn-danger btn-sm" data-del-order="' + o.id + '" data-del-token="' + escapeHtml(o.token) + '">Delete</button>';
 
       return '<div class="order-card ' + o.status + '">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">' +
@@ -1808,6 +1833,15 @@ window.UH_SYNC = (function () {
         return;
       }
 
+      const delOrdBtn = e.target.closest('[data-del-order]');
+      if (delOrdBtn) {
+        pendingDeleteOrderId = delOrdBtn.getAttribute('data-del-order');
+        const tok = delOrdBtn.getAttribute('data-del-token') || '';
+        document.getElementById('confirmDeleteText').textContent = 'Delete order ' + tok + '? It will be removed from all phones and Sales reports.';
+        document.getElementById('confirmDeleteModal').classList.add('open');
+        return;
+      }
+
       const stockBtn = e.target.closest('[data-toggle-stock]');
       if (stockBtn) {
         const mid = stockBtn.getAttribute('data-toggle-stock');
@@ -1992,6 +2026,26 @@ window.UH_SYNC = (function () {
       const txt = document.getElementById('qrLinkDisplay').textContent;
       if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { showToast('Customer QR Link copied!'); });
       else showToast('Copy the link shown above');
+    });
+
+
+    // Confirm Delete Order Modal
+    document.getElementById('confirmDeleteNoBtn').addEventListener('click', function () {
+      pendingDeleteOrderId = null;
+      document.getElementById('confirmDeleteModal').classList.remove('open');
+    });
+    document.getElementById('confirmDeleteYesBtn').addEventListener('click', async function () {
+      const idToDelete = pendingDeleteOrderId;
+      pendingDeleteOrderId = null;
+      document.getElementById('confirmDeleteModal').classList.remove('open');
+      if (!idToDelete) return;
+      state.orders = state.orders.filter(function (o) { return o.id !== idToDelete; });
+      knownOrderCount = state.orders.length;
+      saveAll(false);
+      await SYNC.deleteOrder(state.config.firebaseUrl, idToDelete);
+      renderLiveOrders();
+      renderSalesAndCrm();
+      showToast('Order deleted from all phones & Sales');
     });
 
     // Sales Range & Pie Mode filters
